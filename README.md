@@ -23,8 +23,8 @@
 
 | # | الملف | الأسطر | الحجم (بايت) | SHA-256 |
 |---|---|---|---|---|
-| 1 | `moqawel-pro-client-portal-design-20261130-corrections-list-rev3.4.2.4-verification-log.md` | 111 | 31,767 | `c6d4687174e22875b62531ecc212307ee4f840ff2d7a9432a57f089868c2ab2e` |
-| 2 | `moqawel-pro-client-portal-design-20261130-corrections-list-rev3.4.2.4-files-and-fingerprints.md` | 42 | 4,913 | `fbb2871cf3668378f040a137496de91f5d45bf9c07f72ca20e7ac3a0fffc8420` |
+| 1 | `moqawel-pro-client-portal-design-20261130-corrections-list-rev3.4.2.4-verification-log.md` | 111 | 32,328 | `9bca3e8c6ed2f271a33c6bccba0c2d13d8c8e73f375cc8c4ef93254f616c3ff9` |
+| 2 | `moqawel-pro-client-portal-design-20261130-corrections-list-rev3.4.2.4-files-and-fingerprints.md` | 42 | 4,913 | `f6f05f8932f8295f11e9ceac4b4ac715300911b7e542d8ae51b47521aa664d69` |
 
 ### الوثيقة الأصلية — `original/`
 
@@ -45,7 +45,7 @@
 
 | الملف | الأسطر | الحجم (بايت) | SHA-256 |
 |---|---|---|---|
-| `MOQAWEL-PRO-Client-Portal-Review-rev3.4.2.4-manifest.md` | 36 | 6,265 | `e36c09fe77c3d117d9a2146e68228231fe28bf7983ac3e2c6e6677c373d97aea` |
+| `MOQAWEL-PRO-Client-Portal-Review-rev3.4.2.4-manifest.md` | 36 | 6,512 | `89dcb521ceead8134277b73279adb7eb203a0b5f3ea240de935d31a3159637e7` |
 | `MOQAWEL-PRO-Client-Portal-Review-rev3.4.2.3-manifest.md` | 37 | 6,064 | `eb01632af35ffd766cca7f7994d6cd2ce48a055a7ef997a7ce0eefd8e173566d` |
 | `MOQAWEL-PRO-Client-Portal-Review-rev3.4.2.2-manifest.md` | 37 | 5,559 | `6ec12104e717efa07998cba415175a4fe69414ef55ff7db0183f4b969248c3e9` |
 | `MOQAWEL-PRO-Client-Portal-Review-rev3.4.2.1-manifest.md` | 37 | 5,742 | `0001020bc6c566b5da598967d3dd9c53942c480c1de462a5f11446337595e527` |
@@ -93,4 +93,4 @@
 - وثيقتا الهوية البصرية v2 وv3 هما المرجعان المستخدمتان في مراجعة ق-47؛ ولم تُعتمد الهوية نهائيًا.
 - لا أسرار أو كلمات مرور أو مفاتيح أو بيانات اعتماد في هذه الحزمة.
 - هذه الحزمة مستقلة تمامًا عن مستودع المشروع `moqawel-pro-preview`؛ ولا علاقة لها بالمعاينة أو قاعدة البيانات.
-- رُفعت rev3.4.2.3 إلى هذا المستودع 2026-11-30 17:28–17:32 EET في 3 Commits موثقة، ونُزلت الملفات الخمسة عند HEAD ‏`8400e349…` وأُعيد حساب SHA-256 فطابقت 5/5 بايتًا ببايت؛ وrev3.4.2.4 تُرفع إلى المستودع نفسه ضمن هذا التكليف.
+- رُفعت rev3.4.2.3 إلى هذا المستودع 2026-11-30 17:28–17:32 EET في 3 Commits موثقة، ونُزلت الملفات الخمسة عند HEAD ‏`8400e349…` وأُعيد حساب SHA-256 فطابقت 5/5 بايتًا ببايت؛ ورُفعت rev3.4.2.4 إلى هذا المستودع 2026-11-30 17:41–17:45 EET في 3 Commits موثقة، ونُزلت الملفات الأربعة عند HEAD ‏`7923089a…` وأُعيد حساب SHA-256 فطابقت 4/4 بايتًا ببايت.
