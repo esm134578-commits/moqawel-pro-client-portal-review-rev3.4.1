@@ -11,7 +11,7 @@
 
 | # | الملف | الأسطر | الحجم (بايت) | SHA-256 |
 |---|---|---|---|---|
-| 1 | `moqawel-pro-client-portal-design-20261130-corrections-list-rev3.4.2.4-verification-log.md` | 111 | 31,767 | `c6d4687174e22875b62531ecc212307ee4f840ff2d7a9432a57f089868c2ab2e` |
+| 1 | `moqawel-pro-client-portal-design-20261130-corrections-list-rev3.4.2.4-verification-log.md` | 111 | 32,328 | `9bca3e8c6ed2f271a33c6bccba0c2d13d8c8e73f375cc8c4ef93254f616c3ff9` |
 
 ## 2. اللقطتان المعتمدتان (مرفقتان في الحزمة — دون تغيير منذ rev3.4.1)
 
