@@ -1,0 +1,6 @@
+=== public health GET — TEST service only (liveness, NOT independence proof) ===
+URL: https://moqawel-pro-test-055.onrender.com/api/health
+date: 2026-12-01 19:47:08 UTC / 2026-12-01 19:47:08 UTC
+Preview was NOT contacted in this run.
+{"status":"ok","db":true}
+HTTP 200  time_total=0.668370s (curl time_total; service was warm this run)

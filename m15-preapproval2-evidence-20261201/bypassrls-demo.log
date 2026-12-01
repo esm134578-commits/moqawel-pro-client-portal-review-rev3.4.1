@@ -1,0 +1,100 @@
+=== Proof 2 (regen): BYPASSRLS for the migration role ===
+run started: 2026-12-01T19:47:45.576Z
+embedded data dir: /home/hatch/workspace/.tmp-pg-bypassrls2/pgdata (ephemeral, deleted after run)
+port: 54361
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /home/hatch/workspace/.tmp-pg-bypassrls2/pgdata ... ok
+creating subdirectories ... 
+ok
+
+selecting dynamic shared memory implementation ... 
+posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+Etc/UTC
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/home/hatch/workspace/moqawel-redesign/moqawel-pro/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /home/hatch/workspace/.tmp-pg-bypassrls2/pgdata -l logfile start
+
+
+2026-12-01 19:47:54.825 UTC [4548] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+
+2026-12-01 19:47:54.826 UTC [4548] LOG:  listening on IPv6 address "::1", port 54361
+2026-12-01 19:47:54.826 UTC [4548] LOG:  listening on IPv4 address "127.0.0.1", port 54361
+
+2026-12-01 19:47:54.834 UTC [4548] LOG:  listening on Unix socket "/tmp/.s.PGSQL.54361"
+
+2026-12-01 19:47:54.855 UTC [4554] LOG:  database system was shut down at 2026-12-01 19:47:46 UTC
+
+2026-12-01 19:47:54.875 UTC [4548] LOG:  database system is ready to accept connections
+
+server: PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+PASS  PostgreSQL major version is 18
+role owner_bypass: super=false createrole=true bypassrls=true
+role owner_nobypass: super=false createrole=true bypassrls=false
+PASS  owner_nobypass is non-superuser, CREATEROLE, NOBYPASSRLS
+PASS  owner_bypass is non-superuser, CREATEROLE, BYPASSRLS
+seeded rows (superuser ground truth): 5
+PASS  seed is 5 rows incl. 3 explicit cert:approve source rows
+PASS  seed has 0 cert:pay rows
+--- NOBYPASSRLS owner (owner_nobypass) ---
+[NOBYPASSRLS] §M(c) INSERT rowCount: 0
+[NOBYPASSRLS] §L-style check (approve => pay, as seen by owner): true
+[NOBYPASSRLS] owner-visible cert:pay/total: 0/0
+PASS  NOBYPASSRLS owner inserts 0 rows
+PASS  NOBYPASSRLS §L check passes (vacuously)
+PASS  NOBYPASSRLS owner sees 0/0 (cert:pay/total)
+superuser ground truth after NOBYPASSRLS run: 5 rows
+PASS  ground truth still 5 rows after NOBYPASSRLS run
+--- BYPASSRLS owner (owner_bypass) ---
+[BYPASSRLS] §M(c) INSERT rowCount: 3
+[BYPASSRLS] §L-style check (approve => pay, as seen by owner): true
+[BYPASSRLS] owner-visible cert:pay/total: 3/8
+PASS  BYPASSRLS owner inserts 3 rows
+PASS  BYPASSRLS §L check passes (substantively)
+PASS  BYPASSRLS owner sees 3/8 (cert:pay/total)
+superuser ground truth after BYPASSRLS run: 8 rows
+PASS  ground truth is 8 rows after BYPASSRLS run
+=== SUMMARY ===
+NOBYPASSRLS owner: inserted 0, §L=true, visible 0/0
+BYPASSRLS owner:   inserted 3, §L=true, visible 3/8
+superuser ground truth: 5 rows before propagation, 8 rows after
+RESULT: 0-vs-3 outcome REPRODUCED — §M(c) propagation succeeds only with BYPASSRLS.
+2026-12-01 19:47:55.093 UTC [4548] LOG:  received fast shutdown request
+
+2026-12-01 19:47:55.102 UTC [4548] LOG:  aborting any active transactions
+
+2026-12-01 19:47:55.104 UTC [4548] LOG:  background worker "logical replication launcher" (PID 4557) exited with exit code 1
+
+2026-12-01 19:47:55.104 UTC [4552] LOG:  shutting down
+
+2026-12-01 19:47:55.115 UTC [4552] LOG:  checkpoint starting: shutdown immediate
+
+2026-12-01 19:47:55.703 UTC [4552] LOG:  checkpoint complete: wrote 60 buffers (0.4%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.005 s, sync=0.537 s, total=0.600 s; sync files=50, longest=0.056 s, average=0.011 s; distance=269 kB, estimate=269 kB; lsn=0/17A3160, redo lsn=0/17A3160
+
+2026-12-01 19:47:55.737 UTC [4548] LOG:  database system is shut down
+
+embedded postgres stopped
+run finished: 2026-12-01T19:47:55.795Z

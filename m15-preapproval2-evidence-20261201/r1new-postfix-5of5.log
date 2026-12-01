@@ -1,0 +1,75 @@
+R1NEW: testing migration file /home/hatch/workspace/goals/moqawel-pro-continuation/files/moqawel-pro-M15-core-review-20261201-v4.2/0010_m15_core.sql sha256=b8c1a6a45a1e5376baaa0dc2cc7f320959e3119ca8cf9860011b9da59a6ea7c8
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /home/hatch/workspace/.tmp-r1new/mq-r1new-pg-ZTbQSG ... ok
+creating subdirectories ... 
+ok
+
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+Etc/UTC
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/home/hatch/workspace/moqawel-redesign/moqawel-pro/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /home/hatch/workspace/.tmp-r1new/mq-r1new-pg-ZTbQSG -l logfile start
+
+
+2026-12-01 19:44:45.485 UTC [3867] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+
+2026-12-01 19:44:45.485 UTC [3867] LOG:  listening on IPv6 address "::1", port 54371
+2026-12-01 19:44:45.485 UTC [3867] LOG:  listening on IPv4 address "127.0.0.1", port 54371
+
+2026-12-01 19:44:45.494 UTC [3867] LOG:  listening on Unix socket "/tmp/.s.PGSQL.54371"
+
+2026-12-01 19:44:45.513 UTC [3873] LOG:  database system was shut down at 2026-12-01 19:44:37 UTC
+
+2026-12-01 19:44:45.529 UTC [3867] LOG:  database system is ready to accept connections
+
+✔ R1N-1 control: session-level 727273 lock survives a healthy pool release (10046.162416ms)
+✔ R1N-2 proof: switch and logout succeed after a session-level 727273 taint (186.485177ms)
+✔ R1N-3 no false positive: healthy backends are reused, no lock lingers after COMMIT (34.824346ms)
+✔ R1N-4 legitimate xact locks: repeated tenant traffic stays green after locks (134.096854ms)
+✔ R1N-5 change-password (revoke_other_sessions) succeeds after a taint (297.50804ms)
+2026-12-01 19:44:47.070 UTC [3867] LOG:  received fast shutdown request
+
+2026-12-01 19:44:47.079 UTC [3867] LOG:  aborting any active transactions
+
+2026-12-01 19:44:47.081 UTC [3867] LOG:  background worker "logical replication launcher" (PID 3876) exited with exit code 1
+
+2026-12-01 19:44:47.081 UTC [3871] LOG:  shutting down
+
+2026-12-01 19:44:47.092 UTC [3871] LOG:  checkpoint starting: shutdown immediate
+
+2026-12-01 19:44:49.572 UTC [3871] LOG:  checkpoint complete: wrote 333 buffers (2.0%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.038 s, sync=2.397 s, total=2.491 s; sync files=217, longest=0.285 s, average=0.012 s; distance=2374 kB, estimate=2374 kB; lsn=0/19B15B8, redo lsn=0/19B15B8
+
+2026-12-01 19:44:49.606 UTC [3867] LOG:  database system is shut down
+
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13706.273645

@@ -1,0 +1,1457 @@
+
+> moqawel-pro@0.5.5 test
+> node --import tsx --test apps/api/tests/*.test.ts
+
+M15: testing migration file /home/hatch/workspace/goals/moqawel-pro-continuation/files/moqawel-pro-M15-core-review-20261201-v4.2/0010_m15_core.sql sha256=b8c1a6a45a1e5376baaa0dc2cc7f320959e3119ca8cf9860011b9da59a6ea7c8
+The files belonging to this database system will be owned by user "postgres".
+
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+creating directory /tmp/mq-ac-pg-2500 ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+Etc/UTC
+
+creating configuration files ... 
+ok
+
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/home/hatch/workspace/moqawel-redesign/moqawel-pro/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /tmp/mq-ac-pg-2500 -l logfile start
+
+
+2026-12-01 19:43:39.210 UTC [2671] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+2026-12-01 19:43:39.211 UTC [2671] LOG:  listening on IPv6 address "::1", port 54335
+2026-12-01 19:43:39.211 UTC [2671] LOG:  listening on IPv4 address "127.0.0.1", port 54335
+2026-12-01 19:43:39.211 UTC [2671] LOG:  listening on Unix socket "/tmp/.s.PGSQL.54335"
+
+2026-12-01 19:43:39.215 UTC [2677] LOG:  database system was shut down at 2026-12-01 19:43:39 UTC
+
+2026-12-01 19:43:39.218 UTC [2671] LOG:  database system is ready to accept connections
+
+✔ custody: open, balance, holder-only spending, no overspend, close only at zero (4884.546893ms)
+✔ expenses: validation, links to project/contract/BOQ, files, categories (330.852316ms)
+✔ approval cycle: pending not in reports; self-approval blocked; reject with reason; void frees custody (201.978947ms)
+✔ void and custody settlement: approved cannot be voided (409, unchanged, no reversal); pending can; balance returns to zero then close (390.248049ms)
+2026-12-01 19:43:43.209 UTC [2690] ERROR:  permission denied for table custody_entries
+2026-12-01 19:43:43.209 UTC [2690] STATEMENT:  update custody_entries set amount=1
+
+2026-12-01 19:43:43.213 UTC [2690] ERROR:  permission denied for table expenses
+2026-12-01 19:43:43.213 UTC [2690] STATEMENT:  delete from expenses
+
+2026-12-01 19:43:43.217 UTC [2690] ERROR:  insert or update on table "expenses" violates foreign key constraint "expenses_contract_id_company_id_fkey"
+2026-12-01 19:43:43.217 UTC [2690] DETAIL:  Key is not present in table "contracts".
+2026-12-01 19:43:43.217 UTC [2690] STATEMENT:  insert into expenses(company_id,contract_id,expense_date,amount,category,description,created_by) values($1,$2,'2026-11-28',1,'admin','x',$3)
+
+✔ isolation + append-only: other company sees nothing; entries cannot be edited or deleted (193.483073ms)
+✔ duplicates are caught; project cost, budget and profit come from approved items only (400.325234ms)
+✔ custody owed to holder: out-of-pocket spending, reimbursement, settlement summary (297.299096ms)
+✔ login accepts how people type phones: local 01.., 20.., 00.., spaces, Arabic digits; wrong password still fails (1103.487713ms)
+✔ project cost by period: approved, pending, rejected are separate and never mixed; invalid periods refused (203.118236ms)
+2026-12-01 19:43:45.292 UTC [2671] LOG:  received fast shutdown request
+
+2026-12-01 19:43:45.292 UTC [2671] LOG:  aborting any active transactions
+
+2026-12-01 19:43:45.295 UTC [2687] FATAL:  terminating connection due to administrator command
+2026-12-01 19:43:45.300 UTC [2671] LOG:  background worker "logical replication launcher" (PID 2680) exited with exit code 1
+
+2026-12-01 19:43:45.301 UTC [2675] LOG:  shutting down
+2026-12-01 19:43:45.301 UTC [2675] LOG:  checkpoint starting: shutdown immediate
+
+2026-12-01 19:43:45.308 UTC [2675] LOG:  checkpoint complete: wrote 388 buffers (2.4%), wrote 4 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.006 s, sync=0.001 s, total=0.007 s; sync files=219, longest=0.001 s, average=0.001 s; distance=2500 kB, estimate=2500 kB; lsn=0/19D0EC8, redo lsn=0/19D0EC8
+
+2026-12-01 19:43:45.315 UTC [2671] LOG:  database system is shut down
+
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /tmp/mq-bk1-2501 ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+Etc/UTC
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+performing post-bootstrap initialization ... 
+ok
+
+syncing data to disk ... 
+ok
+
+
+Success. You can now start the database server using:
+
+    '/home/hatch/workspace/moqawel-redesign/moqawel-pro/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /tmp/mq-bk1-2501 -l logfile start
+
+
+2026-12-01 19:43:38.712 UTC [2619] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+2026-12-01 19:43:38.712 UTC [2619] LOG:  listening on IPv6 address "::1", port 54351
+2026-12-01 19:43:38.712 UTC [2619] LOG:  listening on IPv4 address "127.0.0.1", port 54351
+2026-12-01 19:43:38.713 UTC [2619] LOG:  listening on Unix socket "/tmp/.s.PGSQL.54351"
+
+2026-12-01 19:43:38.718 UTC [2625] LOG:  database system was shut down at 2026-12-01 19:43:38 UTC
+
+2026-12-01 19:43:38.728 UTC [2619] LOG:  database system is ready to accept connections
+
+The files belonging to this database system will be owned by user "postgres".
+
+This user must also own the server process.
+
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /tmp/mq-bk2-2501 ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+
+selecting default "shared_buffers" ... 
+128MB
+
+selecting default time zone ... 
+Etc/UTC
+creating configuration files ... ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+
+Success. You can now start the database server using:
+
+    '/home/hatch/workspace/moqawel-redesign/moqawel-pro/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /tmp/mq-bk2-2501 -l logfile start
+
+
+2026-12-01 19:43:40.526 UTC [2697] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+
+2026-12-01 19:43:40.527 UTC [2697] LOG:  listening on IPv6 address "::1", port 54352
+2026-12-01 19:43:40.527 UTC [2697] LOG:  listening on IPv4 address "127.0.0.1", port 54352
+
+2026-12-01 19:43:40.528 UTC [2697] LOG:  listening on Unix socket "/tmp/.s.PGSQL.54352"
+
+2026-12-01 19:43:40.532 UTC [2703] LOG:  database system was shut down at 2026-12-01 19:43:40 UTC
+
+2026-12-01 19:43:40.535 UTC [2697] LOG:  database system is ready to accept connections
+
+✔ backup of a populated DB restores into a fresh DB with identical row counts and hashes (incl. bytea, sequences) (5083.103546ms)
+✔ backup guard: rejects a URL with the wrong host (1.070316ms)
+✔ backup guard: rejects a URL with the wrong database (0.397045ms)
+✔ backup guard: rejects when the expected values are missing (fail-closed) (0.382624ms)
+✔ restore guard: rejects a URL with the wrong host (0.615974ms)
+✔ restore guard: rejects a URL with the wrong database (0.338127ms)
+✔ restore guard: rejects when the expected values are missing (fail-closed) (0.228873ms)
+✔ B-F2: backup of a 0010 DB excludes session_issuer_keys (no file, no manifest entry, no digest) (1890.928489ms)
+✔ R-F1: corrupted/truncated .ndjson -> restore throws, target still empty, seeded key unchanged (1694.545055ms)
+✔ R-F3: tampered row (count kept) -> digest verification fails, full rollback (1988.744772ms)
+✔ R-R1: after a failed restore, retry on the SAME target without re-migrating succeeds (2099.463369ms)
+✔ R-R2: second restore after a successful restore refuses not empty (1851.316661ms)
+✔ P-1: pre-0010 backup restores into a pre-0010 target (no rotation attempted) (1465.20731ms)
+✔ P-2: pre-0010 backup into a 0010 target is refused by the migrations mismatch (1106.699881ms)
+✔ P-3: old-format backup containing session_issuer_keys is refused explicitly (1924.341998ms)
+✔ M-1: fresh empty 0010 target restores with NO manual DELETE; 10 transitions, 1 fresh key, all sessions revoked (1773.227879ms)
+✔ M-4: live session with a valid proof before backup is dead after restore; a new session works with the fresh key (1912.434688ms)
+✔ M-5: old proofs do not verify after restore even if revoked_at is cleared (1682.505095ms)
+2026-12-01 19:44:03.006 UTC [3332] ERROR:  new row violates row-level security policy for table "company_roles"
+2026-12-01 19:44:03.006 UTC [3332] STATEMENT:  insert into company_roles(company_id,key,name_ar) values($1,'probe','اختبار')
+
+✔ V-1: company_creation_requests and bootstrap_claims restore verbatim; a stale claim authorises nothing (1697.887809ms)
+✔ M-6: restore of a backup whose sessions reference a ROTATED key (v2, v1 retired) succeeds; sessions revoked, proofs dead (1819.490782ms)
+2026-12-01 19:44:06.909 UTC [3431] LOG:  unexpected EOF on client connection with an open transaction
+
+✔ R-F4: kill (SIGKILL) mid-restore while blocked on key rotation -> target unmodified; retry succeeds with a fresh key (3012.65568ms)
+2026-12-01 19:44:07.844 UTC [2619] LOG:  received fast shutdown request
+2026-12-01 19:44:07.844 UTC [2619] LOG:  aborting any active transactions
+
+2026-12-01 19:44:07.891 UTC [2619] LOG:  background worker "logical replication launcher" (PID 2628) exited with exit code 1
+
+2026-12-01 19:44:07.897 UTC [2623] LOG:  shutting down
+2026-12-01 19:44:07.897 UTC [2623] LOG:  checkpoint starting: shutdown immediate
+
+2026-12-01 19:44:08.144 UTC [2623] LOG:  checkpoint complete: wrote 13406 buffers (81.8%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 5 recycled; write=0.214 s, sync=0.033 s, total=0.247 s; sync files=6233, longest=0.001 s, average=0.001 s; distance=83470 kB, estimate=83470 kB; lsn=0/68E3830, redo lsn=0/68E3830
+
+2026-12-01 19:44:08.191 UTC [2619] LOG:  database system is shut down
+
+2026-12-01 19:44:08.419 UTC [2697] LOG:  received fast shutdown request
+
+2026-12-01 19:44:08.419 UTC [2697] LOG:  aborting any active transactions
+
+2026-12-01 19:44:08.421 UTC [2697] LOG:  background worker "logical replication launcher" (PID 2706) exited with exit code 1
+
+2026-12-01 19:44:08.421 UTC [2701] LOG:  shutting down
+2026-12-01 19:44:08.421 UTC [2701] LOG:  checkpoint starting: shutdown immediate
+
+2026-12-01 19:44:08.706 UTC [2701] LOG:  checkpoint complete: wrote 14511 buffers (88.6%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 5 recycled; write=0.221 s, sync=0.063 s, total=0.285 s; sync files=5814, longest=0.032 s, average=0.001 s; distance=77891 kB, estimate=77891 kB; lsn=0/6370880, redo lsn=0/6370880
+
+2026-12-01 19:44:08.748 UTC [2697] LOG:  database system is shut down
+
+M15: testing migration file /home/hatch/workspace/goals/moqawel-pro-continuation/files/moqawel-pro-M15-core-review-20261201-v4.2/0010_m15_core.sql sha256=b8c1a6a45a1e5376baaa0dc2cc7f320959e3119ca8cf9860011b9da59a6ea7c8
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+creating directory /tmp/mq-bg-pg-2502 ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+Etc/UTC
+
+creating configuration files ... 
+ok
+
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/home/hatch/workspace/moqawel-redesign/moqawel-pro/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /tmp/mq-bg-pg-2502 -l logfile start
+
+
+2026-12-01 19:43:38.930 UTC [2652] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+
+2026-12-01 19:43:38.931 UTC [2652] LOG:  listening on IPv6 address "::1", port 54339
+2026-12-01 19:43:38.931 UTC [2652] LOG:  listening on IPv4 address "127.0.0.1", port 54339
+2026-12-01 19:43:38.931 UTC [2652] LOG:  listening on Unix socket "/tmp/.s.PGSQL.54339"
+
+2026-12-01 19:43:38.937 UTC [2658] LOG:  database system was shut down at 2026-12-01 19:43:38 UTC
+
+2026-12-01 19:43:38.939 UTC [2652] LOG:  database system is ready to accept connections
+
+✔ void: approved expense cannot be voided (409); pending can (200); audit detail carries amount and previous status (4608.794606ms)
+✔ reject/void refused on a closed custody (409): a closed custody must stay at zero balance (181.818566ms)
+✔ contract states move forward only: draft -> active -> closed; any backward move is 409 (120.121511ms)
+✔ BOQ item: editable while only in a draft certificate (with a quantity floor); frozen once submitted; delete stays refused (181.669623ms)
+✔ submit refuses a draft whose claimed quantity exceeds the BOQ quantity (defense in depth) (111.174281ms)
+✔ stock movement linked to an expense must use the same project as that expense (100.729974ms)
+2026-12-01 19:43:42.528 UTC [2652] LOG:  received fast shutdown request
+2026-12-01 19:43:42.528 UTC [2652] LOG:  aborting any active transactions
+
+2026-12-01 19:43:42.530 UTC [2652] LOG:  background worker "logical replication launcher" (PID 2661) exited with exit code 1
+
+2026-12-01 19:43:42.531 UTC [2656] LOG:  shutting down
+2026-12-01 19:43:42.531 UTC [2656] LOG:  checkpoint starting: shutdown immediate
+
+2026-12-01 19:43:42.592 UTC [2656] LOG:  checkpoint complete: wrote 399 buffers (2.4%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.061 s, sync=0.001 s, total=0.062 s; sync files=217, longest=0.001 s, average=0.001 s; distance=2420 kB, estimate=2420 kB; lsn=0/19BCEB0, redo lsn=0/19BCEB0
+
+2026-12-01 19:43:42.599 UTC [2652] LOG:  database system is shut down
+
+M15: testing migration file /home/hatch/workspace/goals/moqawel-pro-continuation/files/moqawel-pro-M15-core-review-20261201-v4.2/0010_m15_core.sql sha256=b8c1a6a45a1e5376baaa0dc2cc7f320959e3119ca8cf9860011b9da59a6ea7c8
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+creating directory /tmp/mq-ct-pg-2719 ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+Etc/UTC
+
+creating configuration files ... 
+ok
+
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+
+Success. You can now start the database server using:
+
+    '/home/hatch/workspace/moqawel-redesign/moqawel-pro/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /tmp/mq-ct-pg-2719 -l logfile start
+
+
+2026-12-01 19:43:45.417 UTC [2808] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+
+2026-12-01 19:43:45.419 UTC [2808] LOG:  listening on IPv6 address "::1", port 54334
+2026-12-01 19:43:45.419 UTC [2808] LOG:  listening on IPv4 address "127.0.0.1", port 54334
+2026-12-01 19:43:45.419 UTC [2808] LOG:  listening on Unix socket "/tmp/.s.PGSQL.54334"
+
+2026-12-01 19:43:45.425 UTC [2818] LOG:  database system was shut down at 2026-12-01 19:43:45 UTC
+
+2026-12-01 19:43:45.427 UTC [2808] LOG:  database system is ready to accept connections
+
+2026-12-01 19:43:47.718 UTC [2864] ERROR:  new row for relation "contracts" violates check constraint "contracts_retention_pct_check"
+2026-12-01 19:43:47.718 UTC [2864] STATEMENT:  insert into contracts(company_id,project_id,number,title,client_name,retention_pct,advance_pct,vat_pct,created_by) values($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id,number,title,status
+
+2026-12-01 19:43:47.739 UTC [2864] ERROR:  duplicate key value violates unique constraint "contracts_company_id_number_key"
+2026-12-01 19:43:47.739 UTC [2864] STATEMENT:  insert into contracts(company_id,project_id,number,title,client_name,retention_pct,advance_pct,vat_pct,created_by) values($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id,number,title,status
+
+✔ contracts: create, validation, permissions, foreign project refused (4095.681471ms)
+2026-12-01 19:43:47.925 UTC [2864] ERROR:  duplicate key value violates unique constraint "boq_items_contract_id_item_no_key"
+2026-12-01 19:43:47.925 UTC [2864] STATEMENT:  insert into boq_items(company_id,contract_id,item_no,description,unit,qty,unit_price) values($1,$2,$3,$4,$5,$6,$7) returning id,item_no,description,unit,qty,unit_price
+
+✔ BOQ: items, amounts, validation (201.985747ms)
+✔ certificate: cannot start before contract is active; exact money math; no over-claiming (112.148191ms)
+✔ certificate workflow: submit, snapshot freezes, separation of duties, approve, pay, reject returns to draft (479.66214ms)
+2026-12-01 19:43:48.830 UTC [2864] ERROR:  insert or update on table "boq_items" violates foreign key constraint "boq_items_contract_id_company_id_fkey"
+2026-12-01 19:43:48.830 UTC [2864] DETAIL:  Key is not present in table "contracts".
+2026-12-01 19:43:48.830 UTC [2864] STATEMENT:  insert into boq_items(company_id,contract_id,item_no,description,unit,qty,unit_price) values($1,$2,'z','z','z',1,1)
+
+✔ isolation: other company cannot see or touch contracts, BOQ, certificates (API + DB) (289.284464ms)
+2026-12-01 19:43:48.900 UTC [2808] LOG:  received fast shutdown request
+2026-12-01 19:43:48.900 UTC [2808] LOG:  aborting any active transactions
+2026-12-01 19:43:48.901 UTC [2834] FATAL:  terminating connection due to administrator command
+
+2026-12-01 19:43:48.903 UTC [2808] LOG:  background worker "logical replication launcher" (PID 2821) exited with exit code 1
+
+2026-12-01 19:43:48.904 UTC [2816] LOG:  shutting down
+2026-12-01 19:43:48.904 UTC [2816] LOG:  checkpoint starting: shutdown immediate
+
+2026-12-01 19:43:48.908 UTC [2816] LOG:  checkpoint complete: wrote 363 buffers (2.2%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.004 s, sync=0.001 s, total=0.005 s; sync files=217, longest=0.001 s, average=0.001 s; distance=2408 kB, estimate=2408 kB; lsn=0/19B9E18, redo lsn=0/19B9E18
+
+2026-12-01 19:43:48.915 UTC [2808] LOG:  database system is shut down
+
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+
+Data page checksums are enabled.
+
+creating directory /tmp/mq-test-pg-2815 ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+Etc/UTC
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/home/hatch/workspace/moqawel-redesign/moqawel-pro/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /tmp/mq-test-pg-2815 -l logfile start
+
+
+2026-12-01 19:43:48.192 UTC [2890] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+2026-12-01 19:43:48.193 UTC [2890] LOG:  listening on IPv6 address "::1", port 54330
+2026-12-01 19:43:48.193 UTC [2890] LOG:  listening on IPv4 address "127.0.0.1", port 54330
+2026-12-01 19:43:48.193 UTC [2890] LOG:  listening on Unix socket "/tmp/.s.PGSQL.54330"
+
+2026-12-01 19:43:48.196 UTC [2897] LOG:  database system was shut down at 2026-12-01 19:43:48 UTC
+
+2026-12-01 19:43:48.198 UTC [2890] LOG:  database system is ready to accept connections
+
+✔ migrations apply once and are idempotent (2372.722505ms)
+✔ health endpoint reaches the real database (404.936011ms)
+2026-12-01 19:43:49.016 UTC [2906] ERROR:  duplicate key value violates unique constraint "memberships_user_id_company_id_key"
+2026-12-01 19:43:49.016 UTC [2906] DETAIL:  Key (user_id, company_id)=(72d1b409-0160-4e73-b845-48d5fe3da885, cb817941-7eab-4af7-bb3c-41cd3b68c3c8) already exists.
+2026-12-01 19:43:49.016 UTC [2906] STATEMENT:  insert into memberships(user_id,company_id,role) values($1,$2,'admin')
+
+2026-12-01 19:43:49.027 UTC [2909] ERROR:  duplicate key value violates unique constraint "memberships_user_id_company_id_key"
+2026-12-01 19:43:49.027 UTC [2909] DETAIL:  Key (user_id, company_id)=(72d1b409-0160-4e73-b845-48d5fe3da885, 1d879799-8be3-4d87-bda7-c6b9fb006313) already exists.
+2026-12-01 19:43:49.027 UTC [2909] STATEMENT:  insert into memberships(user_id,company_id,role) values($1,$2,'bogus')
+
+✔ one user can hold memberships in two companies, one membership per company (27.857395ms)
+2026-12-01 19:43:49.095 UTC [2916] ERROR:  audit_log is append-only
+2026-12-01 19:43:49.095 UTC [2916] CONTEXT:  PL/pgSQL function audit_no_change() line 1 at RAISE
+2026-12-01 19:43:49.095 UTC [2916] STATEMENT:  update audit_log set action='x'
+
+2026-12-01 19:43:49.117 UTC [2917] ERROR:  audit_log is append-only
+2026-12-01 19:43:49.117 UTC [2917] CONTEXT:  PL/pgSQL function audit_no_change() line 1 at RAISE
+2026-12-01 19:43:49.117 UTC [2917] STATEMENT:  delete from audit_log
+
+✔ audit log rejects update and delete (92.39382ms)
+✔ modified applied migration is detected (19.222684ms)
+2026-12-01 19:43:49.140 UTC [2890] LOG:  received fast shutdown request
+2026-12-01 19:43:49.140 UTC [2890] LOG:  aborting any active transactions
+
+2026-12-01 19:43:49.191 UTC [2890] LOG:  background worker "logical replication launcher" (PID 2900) exited with exit code 1
+
+2026-12-01 19:43:49.192 UTC [2895] LOG:  shutting down
+2026-12-01 19:43:49.192 UTC [2895] LOG:  checkpoint starting: shutdown immediate
+
+2026-12-01 19:43:49.200 UTC [2895] LOG:  checkpoint complete: wrote 271 buffers (1.7%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.007 s, sync=0.001 s, total=0.009 s; sync files=195, longest=0.001 s, average=0.001 s; distance=1948 kB, estimate=1948 kB; lsn=0/1946F20, redo lsn=0/1946F20
+
+2026-12-01 19:43:49.209 UTC [2890] LOG:  database system is shut down
+
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /tmp/mq-host-pg-2910 ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+Etc/UTC
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+
+Success. You can now start the database server using:
+
+    '/home/hatch/workspace/moqawel-redesign/moqawel-pro/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /tmp/mq-host-pg-2910 -l logfile start
+
+
+2026-12-01 19:43:52.101 UTC [3010] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+
+2026-12-01 19:43:52.103 UTC [3010] LOG:  listening on IPv6 address "::1", port 54337
+2026-12-01 19:43:52.103 UTC [3010] LOG:  listening on IPv4 address "127.0.0.1", port 54337
+2026-12-01 19:43:52.104 UTC [3010] LOG:  listening on Unix socket "/tmp/.s.PGSQL.54337"
+
+2026-12-01 19:43:52.111 UTC [3017] LOG:  database system was shut down at 2026-12-01 19:43:51 UTC
+
+2026-12-01 19:43:52.113 UTC [3010] LOG:  database system is ready to accept connections
+
+2026-12-01 19:43:53.363 UTC [3062] ERROR:  new row violates row-level security policy for table "projects"
+2026-12-01 19:43:53.363 UTC [3062] STATEMENT:  insert into projects(company_id,code,name,created_by) values ('00000000-0000-0000-0000-0000000000c2','P','b','00000000-0000-0000-0000-0000000000a1')
+2026-12-01 19:43:53.393 UTC [3062] ERROR:  session has no active company
+2026-12-01 19:43:53.393 UTC [3062] CONTEXT:  PL/pgSQL function lock_active_membership() line 32 at RAISE
+2026-12-01 19:43:53.393 UTC [3062] STATEMENT:  SELECT public.lock_active_membership()
+2026-12-01 19:43:53.409 UTC [3062] ERROR:  permission denied for table users
+2026-12-01 19:43:53.409 UTC [3062] STATEMENT:  select 1 from users limit 1
+
+2026-12-01 19:43:54.617 UTC [3072] ERROR:  not a member of this company
+2026-12-01 19:43:54.617 UTC [3072] CONTEXT:  PL/pgSQL function set_session_company(text,uuid) line 28 at RAISE
+2026-12-01 19:43:54.617 UTC [3072] STATEMENT:  select public.set_session_company($1,$2)
+
+✔ hosted-style owner (not superuser): pre-flight script passes, API works, companies are isolated (4527.854808ms)
+2026-12-01 19:43:54.726 UTC [3074] ERROR:  function gen_salt(unknown) does not exist at character 19
+2026-12-01 19:43:54.726 UTC [3074] HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+2026-12-01 19:43:54.726 UTC [3074] STATEMENT:  select crypt('x', gen_salt('bf')) h, gen_random_uuid() u
+
+2026-12-01 19:43:55.438 UTC [3086] ERROR:  new row violates row-level security policy for table "projects"
+2026-12-01 19:43:55.438 UTC [3086] STATEMENT:  insert into projects(company_id,code,name,created_by) values ('00000000-0000-0000-0000-0000000000c2','P','b','00000000-0000-0000-0000-0000000000a1')
+
+2026-12-01 19:43:55.499 UTC [3086] ERROR:  session has no active company
+2026-12-01 19:43:55.499 UTC [3086] CONTEXT:  PL/pgSQL function lock_active_membership() line 32 at RAISE
+2026-12-01 19:43:55.499 UTC [3086] STATEMENT:  SELECT public.lock_active_membership()
+
+2026-12-01 19:43:55.506 UTC [3086] ERROR:  permission denied for table users
+2026-12-01 19:43:55.506 UTC [3086] STATEMENT:  select 1 from users limit 1
+
+2026-12-01 19:43:55.764 UTC [3090] ERROR:  new row violates row-level security policy for table "projects"
+2026-12-01 19:43:55.764 UTC [3090] STATEMENT:  insert into projects(company_id,code,name,created_by) values ('00000000-0000-0000-0000-0000000000c2','P','b','00000000-0000-0000-0000-0000000000a1')
+
+2026-12-01 19:43:55.777 UTC [3090] ERROR:  session has no active company
+2026-12-01 19:43:55.777 UTC [3090] CONTEXT:  PL/pgSQL function lock_active_membership() line 32 at RAISE
+2026-12-01 19:43:55.777 UTC [3090] STATEMENT:  SELECT public.lock_active_membership()
+
+2026-12-01 19:43:55.782 UTC [3090] ERROR:  permission denied for table users
+2026-12-01 19:43:55.782 UTC [3090] STATEMENT:  select 1 from users limit 1
+
+2026-12-01 19:43:55.938 UTC [3093] ERROR:  new row violates row-level security policy for table "projects"
+2026-12-01 19:43:55.938 UTC [3093] STATEMENT:  insert into projects(company_id,code,name,created_by) values ('00000000-0000-0000-0000-0000000000c2','P','b','00000000-0000-0000-0000-0000000000a1')
+
+2026-12-01 19:43:55.993 UTC [3093] ERROR:  session has no active company
+2026-12-01 19:43:55.993 UTC [3093] CONTEXT:  PL/pgSQL function lock_active_membership() line 32 at RAISE
+2026-12-01 19:43:55.993 UTC [3093] STATEMENT:  SELECT public.lock_active_membership()
+
+2026-12-01 19:43:56.001 UTC [3093] ERROR:  permission denied for table users
+2026-12-01 19:43:56.001 UTC [3093] STATEMENT:  select 1 from users limit 1
+
+2026-12-01 19:43:56.297 UTC [3100] ERROR:  new row violates row-level security policy for table "projects"
+2026-12-01 19:43:56.297 UTC [3100] STATEMENT:  insert into projects(company_id,code,name,created_by) values ('00000000-0000-0000-0000-0000000000c2','P','b','00000000-0000-0000-0000-0000000000a1')
+
+2026-12-01 19:43:56.310 UTC [3100] ERROR:  session has no active company
+2026-12-01 19:43:56.310 UTC [3100] CONTEXT:  PL/pgSQL function lock_active_membership() line 32 at RAISE
+2026-12-01 19:43:56.310 UTC [3100] STATEMENT:  SELECT public.lock_active_membership()
+
+2026-12-01 19:43:56.314 UTC [3100] ERROR:  permission denied for table users
+2026-12-01 19:43:56.314 UTC [3100] STATEMENT:  select 1 from users limit 1
+
+✔ --no-migrate and --allow-nonempty: each alone and together; neither bypasses the guard (2956.499516ms)
+2026-12-01 19:43:56.834 UTC [3113] ERROR:  new row violates row-level security policy for table "projects"
+2026-12-01 19:43:56.834 UTC [3113] STATEMENT:  insert into projects(company_id,code,name,created_by) values ('00000000-0000-0000-0000-0000000000c2','P','b','00000000-0000-0000-0000-0000000000a1')
+2026-12-01 19:43:56.863 UTC [3113] ERROR:  session has no active company
+2026-12-01 19:43:56.863 UTC [3113] CONTEXT:  PL/pgSQL function lock_active_membership() line 32 at RAISE
+2026-12-01 19:43:56.863 UTC [3113] STATEMENT:  SELECT public.lock_active_membership()
+2026-12-01 19:43:56.894 UTC [3113] ERROR:  permission denied for table users
+2026-12-01 19:43:56.894 UTC [3113] STATEMENT:  select 1 from users limit 1
+2026-12-01 19:43:57.439 UTC [3126] ERROR:  new row violates row-level security policy for table "projects"
+2026-12-01 19:43:57.439 UTC [3126] STATEMENT:  insert into projects(company_id,code,name,created_by) values ('00000000-0000-0000-0000-0000000000c2','P','b','00000000-0000-0000-0000-0000000000a1')
+2026-12-01 19:43:57.506 UTC [3126] ERROR:  session has no active company
+2026-12-01 19:43:57.506 UTC [3126] CONTEXT:  PL/pgSQL function lock_active_membership() line 32 at RAISE
+2026-12-01 19:43:57.506 UTC [3126] STATEMENT:  SELECT public.lock_active_membership()
+2026-12-01 19:43:57.510 UTC [3126] ERROR:  permission denied for table users
+2026-12-01 19:43:57.510 UTC [3126] STATEMENT:  select 1 from users limit 1
+2026-12-01 19:43:57.603 UTC [3010] LOG:  received fast shutdown request
+2026-12-01 19:43:57.603 UTC [3010] LOG:  aborting any active transactions
+2026-12-01 19:43:57.607 UTC [3010] LOG:  background worker "logical replication launcher" (PID 3020) exited with exit code 1
+
+2026-12-01 19:43:57.610 UTC [3015] LOG:  shutting down
+2026-12-01 19:43:57.610 UTC [3015] LOG:  checkpoint starting: shutdown immediate
+
+2026-12-01 19:43:57.633 UTC [3015] LOG:  checkpoint complete: wrote 2282 buffers (13.9%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=0.022 s, sync=0.002 s, total=0.024 s; sync files=887, longest=0.001 s, average=0.001 s; distance=12794 kB, estimate=12794 kB; lsn=0/23DE698, redo lsn=0/23DE698
+
+2026-12-01 19:43:57.700 UTC [3010] LOG:  database system is shut down
+
+M15: testing migration file /home/hatch/workspace/goals/moqawel-pro-continuation/files/moqawel-pro-M15-core-review-20261201-v4.2/0010_m15_core.sql sha256=b8c1a6a45a1e5376baaa0dc2cc7f320959e3119ca8cf9860011b9da59a6ea7c8
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+creating directory /tmp/mq-iso-pg-2923 ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+Etc/UTC
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+
+syncing data to disk ... 
+ok
+
+
+Success. You can now start the database server using:
+
+    '/home/hatch/workspace/moqawel-redesign/moqawel-pro/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /tmp/mq-iso-pg-2923 -l logfile start
+
+
+2026-12-01 19:43:52.342 UTC [3029] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+2026-12-01 19:43:52.342 UTC [3029] LOG:  listening on IPv6 address "::1", port 54331
+2026-12-01 19:43:52.342 UTC [3029] LOG:  listening on IPv4 address "127.0.0.1", port 54331
+
+2026-12-01 19:43:52.346 UTC [3029] LOG:  listening on Unix socket "/tmp/.s.PGSQL.54331"
+
+2026-12-01 19:43:52.352 UTC [3042] LOG:  database system was shut down at 2026-12-01 19:43:52 UTC
+
+2026-12-01 19:43:52.358 UTC [3029] LOG:  database system is ready to accept connections
+
+✔ T1: user in two companies switches without mixing data (4183.871344ms)
+2026-12-01 19:43:54.629 UTC [3068] ERROR:  not a member of this company
+2026-12-01 19:43:54.629 UTC [3068] CONTEXT:  PL/pgSQL function set_session_company(text,uuid) line 28 at RAISE
+2026-12-01 19:43:54.629 UTC [3068] STATEMENT:  select public.set_session_company($1,$2)
+
+✔ T2: cannot open another company data by id or by forging company (36.658788ms)
+2026-12-01 19:43:54.706 UTC [3068] ERROR:  new row violates row-level security policy for table "projects"
+2026-12-01 19:43:54.706 UTC [3068] STATEMENT:  insert into projects(company_id,code,name,created_by) values($1,'X','x',$2)
+
+2026-12-01 19:43:54.731 UTC [3068] ERROR:  session has no active company
+2026-12-01 19:43:54.731 UTC [3068] CONTEXT:  PL/pgSQL function lock_active_membership() line 32 at RAISE
+2026-12-01 19:43:54.731 UTC [3068] STATEMENT:  SELECT public.lock_active_membership() AS role
+
+✔ T2b: database itself blocks cross-company rows even if app code were wrong (40.870485ms)
+2026-12-01 19:43:54.766 UTC [3068] ERROR:  not a member of this company
+2026-12-01 19:43:54.766 UTC [3068] CONTEXT:  PL/pgSQL function set_session_company(text,uuid) line 28 at RAISE
+2026-12-01 19:43:54.766 UTC [3068] STATEMENT:  select public.set_session_company($1,$2)
+
+2026-12-01 19:43:54.810 UTC [3068] ERROR:  no active membership
+2026-12-01 19:43:54.810 UTC [3068] CONTEXT:  PL/pgSQL function lock_active_membership() line 40 at RAISE
+2026-12-01 19:43:54.810 UTC [3068] STATEMENT:  select public.lock_active_membership() as role
+
+✔ T3: suspending membership in one company does not affect the other (110.548221ms)
+✔ T4: password change revokes other sessions, keeps current (599.52305ms)
+✔ T5: history stays under original actor; audit append-only (63.387261ms)
+2026-12-01 19:43:55.530 UTC [3068] ERROR:  duplicate key value violates unique constraint "projects_company_id_code_key"
+2026-12-01 19:43:55.530 UTC [3068] STATEMENT:  insert into projects(company_id,code,name,contract_value,created_by) values($1,$2,$3,$4,$5) returning id,code,name,status,contract_value,progress
+
+✔ permissions: accountant cannot create projects; validation errors are Arabic and typed (25.353149ms)
+✔ auth: logout invalidates, login throttled after repeated failures, no token = 401 (200.220249ms)
+2026-12-01 19:43:56.304 UTC [3068] ERROR:  duplicate key value violates unique constraint "memberships_user_id_company_id_key"
+2026-12-01 19:43:56.304 UTC [3068] STATEMENT:  insert into memberships(user_id,company_id,role) values($1,$2,$3) returning id
+
+2026-12-01 19:43:56.401 UTC [3068] ERROR:  no active membership
+2026-12-01 19:43:56.401 UTC [3068] CONTEXT:  PL/pgSQL function lock_active_membership() line 40 at RAISE
+2026-12-01 19:43:56.401 UTC [3068] STATEMENT:  select public.lock_active_membership() as role
+
+✔ company management: create, members, last-owner guard, role limits, audit (683.912613ms)
+✔ migrations from an empty database build the full structure (5.198658ms)
+✔ iso-fixture: two fresh companies with one row in every tenant table (518.173987ms)
+2026-12-01 19:43:57.105 UTC [3068] ERROR:  new row violates row-level security policy for table "projects"
+2026-12-01 19:43:57.105 UTC [3068] STATEMENT:  insert into projects(company_id,code,name,created_by) values($1,'X','x',$2)
+
+2026-12-01 19:43:57.197 UTC [3068] ERROR:  new row violates row-level security policy for table "projects"
+2026-12-01 19:43:57.197 UTC [3068] STATEMENT:  insert into projects(company_id,code,name,created_by) values($1,'X','x',$2)
+
+✔ iso-db: forced RLS hides the other company in all 13 tenant tables (mq_app) (262.459127ms)
+2026-12-01 19:43:57.204 UTC [3061] ERROR:  permission denied for table users
+2026-12-01 19:43:57.204 UTC [3061] STATEMENT:  select * from users limit 1
+
+2026-12-01 19:43:57.205 UTC [3061] ERROR:  permission denied for table companies
+2026-12-01 19:43:57.205 UTC [3061] STATEMENT:  select * from companies limit 1
+
+2026-12-01 19:43:57.205 UTC [3061] ERROR:  permission denied for table sessions
+2026-12-01 19:43:57.205 UTC [3061] STATEMENT:  select * from sessions limit 1
+
+2026-12-01 19:43:57.206 UTC [3061] ERROR:  permission denied for table login_attempts
+2026-12-01 19:43:57.206 UTC [3061] STATEMENT:  select * from login_attempts limit 1
+
+2026-12-01 19:43:57.208 UTC [3061] ERROR:  permission denied for table audit_log
+2026-12-01 19:43:57.208 UTC [3061] STATEMENT:  select * from audit_log limit 1
+
+2026-12-01 19:43:57.211 UTC [3061] ERROR:  permission denied for table schema_migrations
+2026-12-01 19:43:57.211 UTC [3061] STATEMENT:  select * from schema_migrations limit 1
+
+✔ iso-db: the app role cannot read memberships, users, roles or companies at all (12.518357ms)
+✔ iso-contracts: another company cannot read or change contracts, BOQ or certificates (189.520209ms)
+✔ iso-accounting: another company cannot read custodies or act on expenses (91.14073ms)
+✔ iso-stock: another company cannot see or move the other warehouse stock (41.147281ms)
+✔ iso-audit-members: audit and member lists are scoped to the active company (82.111827ms)
+2026-12-01 19:43:57.705 UTC [3068] ERROR:  insert or update on table "expenses" violates foreign key constraint "expenses_project_id_company_id_fkey"
+2026-12-01 19:43:57.705 UTC [3068] DETAIL:  Key is not present in table "projects".
+2026-12-01 19:43:57.705 UTC [3068] STATEMENT:  insert into expenses(company_id,project_id,expense_date,amount,category,description,created_by) values($1,$2,'2026-01-20',10,'materials','x',$3)
+
+✔ iso-refs: cross-company references are rejected by the API and the composite FK (86.661061ms)
+2026-12-01 19:43:57.721 UTC [3068] ERROR:  new row for relation "expenses" violates check constraint "expenses_no_self_approval"
+2026-12-01 19:43:57.721 UTC [3068] STATEMENT:  update expenses set approved_by=created_by where id=$1
+
+✔ iso-self-approval: the database itself blocks approving your own expense (21.859579ms)
+✔ iso-concurrency: two concurrent issues cannot drive a balance below zero (180.380049ms)
+2026-12-01 19:43:57.918 UTC [3078] ERROR:  no active membership
+2026-12-01 19:43:57.918 UTC [3078] CONTEXT:  PL/pgSQL function lock_active_membership() line 40 at RAISE
+2026-12-01 19:43:57.918 UTC [3078] STATEMENT:  select public.lock_active_membership() as role
+
+2026-12-01 19:43:57.923 UTC [3078] ERROR:  no active membership
+2026-12-01 19:43:57.923 UTC [3078] CONTEXT:  PL/pgSQL function lock_active_membership() line 40 at RAISE
+2026-12-01 19:43:57.923 UTC [3078] STATEMENT:  select public.lock_active_membership() as role
+
+2026-12-01 19:43:57.929 UTC [3078] ERROR:  no active membership
+2026-12-01 19:43:57.929 UTC [3078] CONTEXT:  PL/pgSQL function lock_active_membership() line 40 at RAISE
+2026-12-01 19:43:57.929 UTC [3078] STATEMENT:  select public.lock_active_membership() as role
+
+2026-12-01 19:43:57.933 UTC [3078] ERROR:  no active membership
+2026-12-01 19:43:57.933 UTC [3078] CONTEXT:  PL/pgSQL function lock_active_membership() line 40 at RAISE
+2026-12-01 19:43:57.933 UTC [3078] STATEMENT:  select public.lock_active_membership() as role
+
+✔ iso-suspend: a suspended member is cut from expenses and stock as well (223.716724ms)
+2026-12-01 19:43:58.143 UTC [3029] LOG:  received fast shutdown request
+2026-12-01 19:43:58.143 UTC [3029] LOG:  aborting any active transactions
+2026-12-01 19:43:58.193 UTC [3029] LOG:  background worker "logical replication launcher" (PID 3045) exited with exit code 1
+
+2026-12-01 19:43:58.194 UTC [3040] LOG:  shutting down
+
+2026-12-01 19:43:58.194 UTC [3040] LOG:  checkpoint starting: shutdown immediate
+
+2026-12-01 19:43:58.207 UTC [3040] LOG:  checkpoint complete: wrote 417 buffers (2.5%), wrote 4 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.001 s, total=0.014 s; sync files=218, longest=0.001 s, average=0.001 s; distance=2567 kB, estimate=2567 kB; lsn=0/19E18F8, redo lsn=0/19E18F8
+
+2026-12-01 19:43:58.217 UTC [3029] LOG:  database system is shut down
+
+[I-D2] isolation: embedded-postgres, host 127.0.0.1, port 54350, data dir /tmp/mq-s07-pg-3138, database s07db (fresh, created by this test), role s07owner
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /tmp/mq-s07-pg-3138 ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+Etc/UTC
+
+creating configuration files ... ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/home/hatch/workspace/moqawel-redesign/moqawel-pro/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /tmp/mq-s07-pg-3138 -l logfile start
+
+
+2026-12-01 19:44:00.147 UTC [3230] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+
+2026-12-01 19:44:00.147 UTC [3230] LOG:  listening on IPv6 address "::1", port 54350
+2026-12-01 19:44:00.147 UTC [3230] LOG:  listening on IPv4 address "127.0.0.1", port 54350
+
+2026-12-01 19:44:00.147 UTC [3230] LOG:  listening on Unix socket "/tmp/.s.PGSQL.54350"
+
+2026-12-01 19:44:00.149 UTC [3236] LOG:  database system was shut down at 2026-12-01 19:44:00 UTC
+
+2026-12-01 19:44:00.151 UTC [3230] LOG:  database system is ready to accept connections
+
+[I-D2] fresh database s07db created by this test, owned by s07owner
+[I-D2] migrations applied: 0001_foundation.sql,0002_sessions_projects.sql,0003_files_chat.sql,0004_roles_edit_delete.sql,0005_contracts_boq_certificates.sql,0006_expenses_custody.sql,0007_no_self_approval_owed.sql,0008_stock.sql,0009_app_role_membership.sql
+[I-D2] connected as s07owner to s07db via 127.0.0.1; search_path="$user", public
+[I-D2] PostgreSQL version: PostgreSQL 18.7
+[I-D2] pgcrypto version: 1.4
+[I-D2] identity marker set and verified: s07-scenario:ab3d295e-46cf-4ca6-acf6-b39a07039f6d
+[I-D2] resolved: crypt=16401, gen_salt(text)=16402, gen_salt(text, integer)=16403, gen_random_uuid()=3432
+[I-D2] gen_salt proof: 2 overloads in public, no defaults, OIDs match exact resolution; crypt: 1 in public; gen_random_uuid(): pg_catalog builtin
+[I-D2] baseline recorded: full pg_proc rows (30 columns + nspname + signature), dependencies, pgcrypto membership for all three functions
+2026-12-01 19:44:00.702 UTC [3250] ERROR:  role "mq_server" does not exist
+2026-12-01 19:44:00.702 UTC [3250] STATEMENT:  ALTER ROLE mq_server LOGIN PASSWORD 's07-app-pw'
+
+[I-D2] baseline OK: original query succeeds, hosted pgcrypto step passes, UUID-default insert succeeds, 15 UUID-default columns inventoried
+[I-D2] renamed: crypt(text, text) -> crypt_disabled (OID 16401 unchanged)
+[I-D2] renamed: gen_salt(text) -> gen_salt_disabled_1 (OID 16402 unchanged)
+[I-D2] renamed: gen_salt(text, integer) -> gen_salt_disabled_2 (OID 16403 unchanged)
+[I-D2] expected failure confirmed: SQLSTATE=42883, message=function gen_salt(unknown) does not exist
+2026-12-01 19:44:00.732 UTC [3249] ERROR:  function gen_salt(unknown) does not exist at character 19
+2026-12-01 19:44:00.732 UTC [3249] HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+2026-12-01 19:44:00.732 UTC [3249] STATEMENT:  select crypt('x', gen_salt('bf')) h, gen_random_uuid() u
+
+2026-12-01 19:44:00.802 UTC [3252] ERROR:  function gen_salt(unknown) does not exist at character 19
+2026-12-01 19:44:00.802 UTC [3252] HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+2026-12-01 19:44:00.802 UTC [3252] STATEMENT:  select crypt('x', gen_salt('bf')) h, gen_random_uuid() u
+
+2026-12-01 19:44:00.803 UTC [3252] ERROR:  role "mq_server" does not exist
+2026-12-01 19:44:00.803 UTC [3252] STATEMENT:  ALTER ROLE mq_server LOGIN PASSWORD 's07-app-pw'
+
+[I-D2] hosted pgcrypto step FAILS as expected while the functions are renamed
+2026-12-01 19:44:00.829 UTC [3254] ERROR:  function gen_salt(unknown) does not exist at character 19
+2026-12-01 19:44:00.829 UTC [3254] HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+2026-12-01 19:44:00.829 UTC [3254] STATEMENT:  select crypt('x', gen_salt('bf')) h, gen_random_uuid() u
+
+2026-12-01 19:44:00.928 UTC [3256] ERROR:  function gen_salt(unknown) does not exist at character 19
+2026-12-01 19:44:00.928 UTC [3256] HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+2026-12-01 19:44:00.928 UTC [3256] STATEMENT:  select crypt('x', gen_salt('bf')) h, gen_random_uuid() u
+
+2026-12-01 19:44:00.930 UTC [3256] ERROR:  role "mq_server" does not exist
+2026-12-01 19:44:00.930 UTC [3256] STATEMENT:  ALTER ROLE mq_server LOGIN PASSWORD 's07-app-pw'
+
+[I-D2] migrate() returned [] and did not fix the missing functions (expected)
+[I-D2] restore crypt(text, text): case 1, ok=true — restored and verified
+[I-D2] restore gen_salt(text): case 1, ok=true — restored and verified
+[I-D2] restore gen_salt(text, integer): case 1, ok=true — restored and verified
+2026-12-01 19:44:01.095 UTC [3258] ERROR:  role "mq_server" does not exist
+2026-12-01 19:44:01.095 UTC [3258] STATEMENT:  ALTER ROLE mq_server LOGIN PASSWORD 's07-app-pw'
+
+[I-D2] phase 6 OK: OIDs unchanged, full pg_proc rows + dependencies + membership match baseline, marker unchanged, UUID defaults intact, original query and hosted pgcrypto step pass again
+2026-12-01 19:44:01.107 UTC [3230] LOG:  received fast shutdown request
+2026-12-01 19:44:01.107 UTC [3230] LOG:  aborting any active transactions
+
+2026-12-01 19:44:01.114 UTC [3230] LOG:  background worker "logical replication launcher" (PID 3239) exited with exit code 1
+
+2026-12-01 19:44:01.114 UTC [3234] LOG:  shutting down
+
+2026-12-01 19:44:01.114 UTC [3234] LOG:  checkpoint starting: shutdown immediate
+
+2026-12-01 19:44:01.128 UTC [3234] LOG:  checkpoint complete: wrote 1073 buffers (6.5%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.012 s, sync=0.001 s, total=0.014 s; sync files=440, longest=0.001 s, average=0.001 s; distance=5621 kB, estimate=5621 kB; lsn=0/1CDD268, redo lsn=0/1CDD268
+
+2026-12-01 19:44:01.137 UTC [3230] LOG:  database system is shut down
+
+[I-D2] teardown complete: embedded-postgres stopped, data dir removed
+[I-D2] I-D2 complete: all three functions restored and verified; test DB torn down and never reused
+✔ I-D2 — pgcrypto check fails after successful migration; migrate() does not fix it; manual restore succeeds (2687.199829ms)
+R1NEW: testing migration file /home/hatch/workspace/goals/moqawel-pro-continuation/files/moqawel-pro-M15-core-review-20261201-v4.2/0010_m15_core.sql sha256=b8c1a6a45a1e5376baaa0dc2cc7f320959e3119ca8cf9860011b9da59a6ea7c8
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /home/hatch/workspace/.tmp-r1new/mq-r1new-pg-fdHdzY ... ok
+creating subdirectories ... ok
+
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+Etc/UTC
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/home/hatch/workspace/moqawel-redesign/moqawel-pro/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /home/hatch/workspace/.tmp-r1new/mq-r1new-pg-fdHdzY -l logfile start
+
+
+2026-12-01 19:44:02.243 UTC [3309] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+
+2026-12-01 19:44:02.245 UTC [3309] LOG:  listening on IPv6 address "::1", port 54371
+2026-12-01 19:44:02.245 UTC [3309] LOG:  listening on IPv4 address "127.0.0.1", port 54371
+
+2026-12-01 19:44:02.258 UTC [3309] LOG:  listening on Unix socket "/tmp/.s.PGSQL.54371"
+
+2026-12-01 19:44:02.308 UTC [3315] LOG:  database system was shut down at 2026-12-01 19:44:00 UTC
+
+2026-12-01 19:44:02.323 UTC [3309] LOG:  database system is ready to accept connections
+
+✔ R1N-1 control: session-level 727273 lock survives a healthy pool release (5191.761513ms)
+✔ R1N-2 proof: switch and logout succeed after a session-level 727273 taint (303.244714ms)
+✔ R1N-3 no false positive: healthy backends are reused, no lock lingers after COMMIT (66.121993ms)
+✔ R1N-4 legitimate xact locks: repeated tenant traffic stays green after locks (220.65486ms)
+✔ R1N-5 change-password (revoke_other_sessions) succeeds after a taint (681.390871ms)
+2026-12-01 19:44:05.700 UTC [3309] LOG:  received fast shutdown request
+
+2026-12-01 19:44:05.710 UTC [3309] LOG:  aborting any active transactions
+
+2026-12-01 19:44:05.711 UTC [3309] LOG:  background worker "logical replication launcher" (PID 3318) exited with exit code 1
+
+2026-12-01 19:44:05.713 UTC [3313] LOG:  shutting down
+
+2026-12-01 19:44:05.726 UTC [3313] LOG:  checkpoint starting: shutdown immediate
+
+2026-12-01 19:44:08.691 UTC [3313] LOG:  checkpoint complete: wrote 332 buffers (2.0%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.074 s, sync=2.838 s, total=2.979 s; sync files=217, longest=0.061 s, average=0.014 s; distance=2370 kB, estimate=2370 kB; lsn=0/19B07A0, redo lsn=0/19B07A0
+
+2026-12-01 19:44:08.740 UTC [3309] LOG:  database system is shut down
+
+M15: testing migration file /home/hatch/workspace/goals/moqawel-pro-continuation/files/moqawel-pro-M15-core-review-20261201-v4.2/0010_m15_core.sql sha256=b8c1a6a45a1e5376baaa0dc2cc7f320959e3119ca8cf9860011b9da59a6ea7c8
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+creating directory /tmp/mq-rl-pg-3261 ... ok
+creating subdirectories ... 
+ok
+selecting dynamic shared memory implementation ... posix
+
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+Etc/UTC
+creating configuration files ... ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/home/hatch/workspace/moqawel-redesign/moqawel-pro/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /tmp/mq-rl-pg-3261 -l logfile start
+
+
+2026-12-01 19:44:03.640 UTC [3344] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+
+2026-12-01 19:44:03.641 UTC [3344] LOG:  listening on IPv6 address "::1", port 54333
+2026-12-01 19:44:03.641 UTC [3344] LOG:  listening on IPv4 address "127.0.0.1", port 54333
+2026-12-01 19:44:03.641 UTC [3344] LOG:  listening on Unix socket "/tmp/.s.PGSQL.54333"
+
+2026-12-01 19:44:03.693 UTC [3351] LOG:  database system was shut down at 2026-12-01 19:44:03 UTC
+
+2026-12-01 19:44:03.697 UTC [3344] LOG:  database system is ready to accept connections
+
+✔ roles: same person has independent role and permissions in each company (4072.512628ms)
+2026-12-01 19:44:05.915 UTC [3369] ERROR:  duplicate key value violates unique constraint "company_roles_pkey"
+2026-12-01 19:44:05.915 UTC [3369] STATEMENT:  insert into company_roles(company_id,key,name_ar) values($1,$2,$3)
+
+✔ roles: custom roles are per company, editable, and take effect at once (142.883354ms)
+✔ roles: only an owner can grant management; admin cannot escalate (61.251947ms)
+2026-12-01 19:44:06.154 UTC [3369] ERROR:  permission denied for table files
+2026-12-01 19:44:06.154 UTC [3369] STATEMENT:  delete from files where id=$1
+
+✔ files lifecycle isolation: other company user cannot read, download, rename or delete (API + DB) (114.943194ms)
+2026-12-01 19:44:06.526 UTC [3369] ERROR:  permission denied for table chat_messages
+2026-12-01 19:44:06.526 UTC [3369] STATEMENT:  delete from chat_messages where id=$1
+
+✔ chat lifecycle isolation: create/read/edit/delete, other company and non-author attempts (309.702211ms)
+2026-12-01 19:44:06.531 UTC [3344] LOG:  received fast shutdown request
+2026-12-01 19:44:06.531 UTC [3344] LOG:  aborting any active transactions
+
+2026-12-01 19:44:06.534 UTC [3344] LOG:  background worker "logical replication launcher" (PID 3355) exited with exit code 1
+
+2026-12-01 19:44:06.535 UTC [3349] LOG:  shutting down
+
+2026-12-01 19:44:06.535 UTC [3349] LOG:  checkpoint starting: shutdown immediate
+
+2026-12-01 19:44:06.540 UTC [3349] LOG:  checkpoint complete: wrote 352 buffers (2.1%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.004 s, sync=0.001 s, total=0.005 s; sync files=217, longest=0.001 s, average=0.001 s; distance=2411 kB, estimate=2411 kB; lsn=0/19BAB18, redo lsn=0/19BAB18
+
+2026-12-01 19:44:06.546 UTC [3344] LOG:  database system is shut down
+
+M15: testing migration file /home/hatch/workspace/goals/moqawel-pro-continuation/files/moqawel-pro-M15-core-review-20261201-v4.2/0010_m15_core.sql sha256=b8c1a6a45a1e5376baaa0dc2cc7f320959e3119ca8cf9860011b9da59a6ea7c8
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+creating directory /tmp/mq-si-pg-3425 ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+Etc/UTC
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/home/hatch/workspace/moqawel-redesign/moqawel-pro/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /tmp/mq-si-pg-3425 -l logfile start
+
+
+2026-12-01 19:44:08.603 UTC [3514] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+
+2026-12-01 19:44:08.604 UTC [3514] LOG:  listening on IPv6 address "::1", port 54343
+2026-12-01 19:44:08.604 UTC [3514] LOG:  listening on IPv4 address "127.0.0.1", port 54343
+2026-12-01 19:44:08.604 UTC [3514] LOG:  listening on Unix socket "/tmp/.s.PGSQL.54343"
+
+2026-12-01 19:44:08.606 UTC [3520] LOG:  database system was shut down at 2026-12-01 19:44:08 UTC
+
+2026-12-01 19:44:08.608 UTC [3514] LOG:  database system is ready to accept connections
+
+✔ login 200 and the token is usable (3628.293422ms)
+✔ wrong password 401 and a login_attempts row is recorded (488.552175ms)
+✔ 5 failed logins in 15 minutes -> 429 (72.041592ms)
+✔ logout kills the token and leaves other sessions alone (229.137875ms)
+2026-12-01 19:44:11.800 UTC [3543] ERROR:  not a member of this company
+2026-12-01 19:44:11.800 UTC [3543] CONTEXT:  PL/pgSQL function set_session_company(text,uuid) line 28 at RAISE
+2026-12-01 19:44:11.800 UTC [3543] STATEMENT:  select public.set_session_company($1,$2)
+
+2026-12-01 19:44:11.810 UTC [3543] ERROR:  not a member of this company
+2026-12-01 19:44:11.810 UTC [3543] CONTEXT:  PL/pgSQL function set_session_company(text,uuid) line 28 at RAISE
+2026-12-01 19:44:11.810 UTC [3543] STATEMENT:  select public.set_session_company($1,$2)
+
+✔ switch 200 / non-member 403 / suspended 403 (83.496825ms)
+✔ company-create without Idempotency-Key -> 400 (2.499829ms)
+✔ company-create 201 + owner membership + seeded roles + company.create audit (21.451077ms)
+✔ company-create retry with the same key and payload -> 200 duplicate (58.752418ms)
+2026-12-01 19:44:11.913 UTC [3543] ERROR:  idempotency key reused with a different payload
+2026-12-01 19:44:11.913 UTC [3543] CONTEXT:  PL/pgSQL function create_company(text,text,text,text) line 92 at RAISE
+2026-12-01 19:44:11.913 UTC [3543] STATEMENT:  select * from public.create_company($1,$2,$3,$4)
+
+✔ company-create same key with different payload -> 409 (19.689143ms)
+✔ company-create bad currency -> 400 (4.262794ms)
+2026-12-01 19:44:12.135 UTC [3543] ERROR:  duplicate key value violates unique constraint "users_phone_key"
+2026-12-01 19:44:12.135 UTC [3543] DETAIL:  Key (phone)=(+200000000027) already exists.
+2026-12-01 19:44:12.135 UTC [3543] CONTEXT:  SQL statement "INSERT INTO public.users(phone, full_name, password_hash)
+	  VALUES (p_phone, p_full_name, p_password_hash)
+	  RETURNING id"
+	PL/pgSQL function register_user(text,text,text) line 8 at SQL statement
+2026-12-01 19:44:12.135 UTC [3543] STATEMENT:  select public.register_user($1,$2,$3) as id
+
+✔ signup success + duplicate phone 409 + bad invite 403 (217.211626ms)
+✔ change-password wrong old 401; success revokes other sessions but keeps current (672.267947ms)
+✔ concurrent switch vs an open tenant transaction blocks, then applies (519.986035ms)
+✔ context leak: sequential requests with different tokens return only their own company data (167.599669ms)
+✔ forged company context has no effect (header, query, body, DB setting) (19.60658ms)
+2026-12-01 19:44:13.710 UTC [3632] ERROR:  no active membership
+2026-12-01 19:44:13.710 UTC [3632] CONTEXT:  PL/pgSQL function lock_active_membership() line 40 at RAISE
+2026-12-01 19:44:13.710 UTC [3632] STATEMENT:  select public.lock_active_membership() as role
+
+2026-12-01 19:44:13.715 UTC [3632] ERROR:  not a member of this company
+2026-12-01 19:44:13.715 UTC [3632] CONTEXT:  PL/pgSQL function set_session_company(text,uuid) line 28 at RAISE
+2026-12-01 19:44:13.715 UTC [3632] STATEMENT:  select public.set_session_company($1,$2)
+
+✔ 42501 is mapped to 401/403, never 500 (198.997755ms)
+✔ no route sets or reads app.company_id (grep-level) (1.445218ms)
+PERF concurrent-tenant-reads n=20 total=274ms p50=202ms p95=274ms max=274ms
+✔ perf: 20 concurrent tenant reads on one session all return only that company data (278.423112ms)
+PERF tenant-list 2002 rows over 4000 total: 30ms
+PERF selective-lookup plan:
+Result  (cost=0.28..8.30 rows=1 width=184) (actual time=0.501..0.502 rows=1.00 loops=1)
+  One-Time Filter: (verified_company_id() = 'd4915179-124f-44ca-b0fd-5b41df4f7c0b'::uuid)
+  Buffers: shared hit=8
+  ->  Index Scan using projects_company_id_code_key on projects  (cost=0.28..8.30 rows=1 width=184) (actual time=0.014..0.014 rows=1.00 loops=1)
+        Index Cond: ((company_id = 'd4915179-124f-44ca-b0fd-5b41df4f7c0b'::uuid) AND (code = 'PERF-1999'::text))
+        Index Searches: 1
+        Buffers: shared hit=3
+Planning Time: 0.135 ms
+Execution Time: 0.534 ms
+PERF tenant count over 4000 rows: 5ms
+✔ perf: tenant read over 4,000 projects — count is exact, selective lookup uses the index (302.869402ms)
+2026-12-01 19:44:14.335 UTC [3681] ERROR:  no active membership
+2026-12-01 19:44:14.335 UTC [3681] CONTEXT:  PL/pgSQL function lock_active_membership() line 40 at RAISE
+2026-12-01 19:44:14.335 UTC [3681] STATEMENT:  select public.lock_active_membership() as role
+
+2026-12-01 19:44:14.416 UTC [3632] ERROR:  no active membership
+2026-12-01 19:44:14.416 UTC [3632] CONTEXT:  PL/pgSQL function lock_active_membership() line 40 at RAISE
+2026-12-01 19:44:14.416 UTC [3632] STATEMENT:  select public.lock_active_membership() as role
+
+2026-12-01 19:44:14.496 UTC [3681] ERROR:  no active membership
+2026-12-01 19:44:14.496 UTC [3681] CONTEXT:  PL/pgSQL function lock_active_membership() line 40 at RAISE
+2026-12-01 19:44:14.496 UTC [3681] STATEMENT:  select public.lock_active_membership() as role
+
+✔ M5: concurrent suspensions of the last two owners leave exactly one active owner (220.102251ms)
+2026-12-01 19:44:14.529 UTC [3514] LOG:  received fast shutdown request
+2026-12-01 19:44:14.529 UTC [3514] LOG:  aborting any active transactions
+
+2026-12-01 19:44:14.529 UTC [3676] FATAL:  terminating connection due to administrator command
+2026-12-01 19:44:14.532 UTC [3514] LOG:  background worker "logical replication launcher" (PID 3523) exited with exit code 1
+
+2026-12-01 19:44:14.533 UTC [3679] FATAL:  terminating connection due to administrator command
+2026-12-01 19:44:14.535 UTC [3680] FATAL:  terminating connection due to administrator command
+
+PG_POOL_ERROR terminating connection due to administrator command
+PG_POOL_ERROR terminating connection due to administrator command
+PG_POOL_ERROR terminating connection due to administrator command
+2026-12-01 19:44:14.591 UTC [3678] FATAL:  terminating connection due to administrator command
+
+PG_POOL_ERROR terminating connection due to administrator command
+2026-12-01 19:44:14.594 UTC [3632] FATAL:  terminating connection due to administrator command
+
+PG_POOL_ERROR terminating connection due to administrator command
+2026-12-01 19:44:14.598 UTC [3681] FATAL:  terminating connection due to administrator command
+
+PG_POOL_ERROR terminating connection due to administrator command
+2026-12-01 19:44:14.602 UTC [3518] LOG:  shutting down
+
+2026-12-01 19:44:14.602 UTC [3518] LOG:  checkpoint starting: shutdown immediate
+
+2026-12-01 19:44:14.608 UTC [3518] LOG:  checkpoint complete: wrote 528 buffers (3.2%), wrote 4 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.005 s, sync=0.001 s, total=0.006 s; sync files=220, longest=0.001 s, average=0.001 s; distance=4749 kB, estimate=4749 kB; lsn=0/1C030C8, redo lsn=0/1C030C8
+
+2026-12-01 19:44:14.615 UTC [3514] LOG:  database system is shut down
+
+The files belonging to this database system will be owned by user "postgres".
+
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /tmp/mq-sc-pg-3525 ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+Etc/UTC
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/home/hatch/workspace/moqawel-redesign/moqawel-pro/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /tmp/mq-sc-pg-3525 -l logfile start
+
+
+2026-12-01 19:44:11.743 UTC [3617] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+
+2026-12-01 19:44:11.744 UTC [3617] LOG:  listening on IPv6 address "::1", port 54338
+
+2026-12-01 19:44:11.744 UTC [3617] LOG:  listening on IPv4 address "127.0.0.1", port 54338
+
+2026-12-01 19:44:11.745 UTC [3617] LOG:  listening on Unix socket "/tmp/.s.PGSQL.54338"
+
+2026-12-01 19:44:11.793 UTC [3627] LOG:  database system was shut down at 2026-12-01 19:44:11 UTC
+
+2026-12-01 19:44:11.795 UTC [3617] LOG:  database system is ready to accept connections
+
+2026-12-01 19:44:14.702 UTC [3688] ERROR:  new row violates row-level security policy for table "projects"
+2026-12-01 19:44:14.702 UTC [3688] STATEMENT:  insert into projects(company_id,code,name,created_by) values ('00000000-0000-0000-0000-0000000000c2','P','b','00000000-0000-0000-0000-0000000000a1')
+
+2026-12-01 19:44:14.719 UTC [3688] ERROR:  session has no active company
+2026-12-01 19:44:14.719 UTC [3688] CONTEXT:  PL/pgSQL function lock_active_membership() line 32 at RAISE
+2026-12-01 19:44:14.719 UTC [3688] STATEMENT:  SELECT public.lock_active_membership()
+
+2026-12-01 19:44:14.724 UTC [3688] ERROR:  permission denied for table users
+2026-12-01 19:44:14.724 UTC [3688] STATEMENT:  select 1 from users limit 1
+
+setup-check: OK
+setup-check: FAILED
+✔ page is off without a long key; wrong key refused; right key runs the real check; nothing secret leaks; second run on a non-empty DB says FAILED; rate limit (7242.622428ms)
+2026-12-01 19:44:17.241 UTC [3617] LOG:  received fast shutdown request
+2026-12-01 19:44:17.242 UTC [3617] LOG:  aborting any active transactions
+
+2026-12-01 19:44:17.243 UTC [3617] LOG:  background worker "logical replication launcher" (PID 3630) exited with exit code 1
+
+2026-12-01 19:44:17.244 UTC [3625] LOG:  shutting down
+2026-12-01 19:44:17.245 UTC [3625] LOG:  checkpoint starting: shutdown immediate
+
+2026-12-01 19:44:17.257 UTC [3625] LOG:  checkpoint complete: wrote 1128 buffers (6.9%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.012 s, sync=0.001 s, total=0.013 s; sync files=453, longest=0.001 s, average=0.001 s; distance=6022 kB, estimate=6022 kB; lsn=0/1D414B0, redo lsn=0/1D414B0
+
+2026-12-01 19:44:17.268 UTC [3617] LOG:  database system is shut down
+
+M15: testing migration file /home/hatch/workspace/goals/moqawel-pro-continuation/files/moqawel-pro-M15-core-review-20261201-v4.2/0010_m15_core.sql sha256=b8c1a6a45a1e5376baaa0dc2cc7f320959e3119ca8cf9860011b9da59a6ea7c8
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /tmp/mq-invites-pg-3531 ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+Etc/UTC
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/home/hatch/workspace/moqawel-redesign/moqawel-pro/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /tmp/mq-invites-pg-3531 -l logfile start
+
+
+2026-12-01 19:44:11.709 UTC [3606] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+2026-12-01 19:44:11.709 UTC [3606] LOG:  listening on IPv6 address "::1", port 54351
+2026-12-01 19:44:11.709 UTC [3606] LOG:  listening on IPv4 address "127.0.0.1", port 54351
+
+2026-12-01 19:44:11.710 UTC [3606] LOG:  listening on Unix socket "/tmp/.s.PGSQL.54351"
+
+2026-12-01 19:44:11.714 UTC [3616] LOG:  database system was shut down at 2026-12-01 19:44:11 UTC
+
+2026-12-01 19:44:11.716 UTC [3606] LOG:  database system is ready to accept connections
+
+✔ closed by default (no variable): signup without an invite is rejected 403 (2502.895714ms)
+✔ signup with no invite in the body is rejected 403 (variable set) (2.242444ms)
+✔ wrong invite code is rejected 403 (1.756896ms)
+✔ correct invite creates the account and login works (192.442051ms)
+2026-12-01 19:44:12.892 UTC [3634] ERROR:  duplicate key value violates unique constraint "users_phone_key"
+2026-12-01 19:44:12.892 UTC [3634] DETAIL:  Key (phone)=(+200000000805) already exists.
+2026-12-01 19:44:12.892 UTC [3634] CONTEXT:  SQL statement "INSERT INTO public.users(phone, full_name, password_hash)
+	  VALUES (p_phone, p_full_name, p_password_hash)
+	  RETURNING id"
+	PL/pgSQL function register_user(text,text,text) line 8 at SQL statement
+2026-12-01 19:44:12.892 UTC [3634] STATEMENT:  select public.register_user($1,$2,$3) as id
+
+✔ the same phone cannot sign up twice (409): the invite is single-use (158.64041ms)
+✔ a phone with no invite is rejected 403 (1.812639ms)
+✔ trailing newline and non-ASCII invites are rejected 403 without an exception (64.441262ms)
+✔ malformed or empty config rejects everything 403 (whole config, no partial use) (2.716655ms)
+2026-12-01 19:44:13.070 UTC [3642] ERROR:  duplicate key value violates unique constraint "users_phone_key"
+2026-12-01 19:44:13.070 UTC [3642] DETAIL:  Key (phone)=(+200000000811) already exists.
+2026-12-01 19:44:13.070 UTC [3642] CONTEXT:  SQL statement "INSERT INTO public.users(phone, full_name, password_hash)
+	  VALUES (p_phone, p_full_name, p_password_hash)
+	  RETURNING id"
+	PL/pgSQL function register_user(text,text,text) line 8 at SQL statement
+2026-12-01 19:44:13.070 UTC [3642] STATEMENT:  select public.register_user($1,$2,$3) as id
+
+✔ concurrent signups with the same phone and code: exactly one succeeds (201), the other fails 409, one account only (109.655392ms)
+2026-12-01 19:44:13.075 UTC [3606] LOG:  received fast shutdown request
+
+2026-12-01 19:44:13.075 UTC [3606] LOG:  aborting any active transactions
+
+2026-12-01 19:44:13.076 UTC [3606] LOG:  background worker "logical replication launcher" (PID 3620) exited with exit code 1
+
+2026-12-01 19:44:13.076 UTC [3614] LOG:  shutting down
+
+2026-12-01 19:44:13.077 UTC [3614] LOG:  checkpoint starting: shutdown immediate
+
+2026-12-01 19:44:13.080 UTC [3614] LOG:  checkpoint complete: wrote 300 buffers (1.8%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.003 s, sync=0.001 s, total=0.004 s; sync files=212, longest=0.001 s, average=0.001 s; distance=2272 kB, estimate=2272 kB; lsn=0/1997E90, redo lsn=0/1997E90
+
+2026-12-01 19:44:13.086 UTC [3606] LOG:  database system is shut down
+
+M15: testing migration file /home/hatch/workspace/goals/moqawel-pro-continuation/files/moqawel-pro-M15-core-review-20261201-v4.2/0010_m15_core.sql sha256=b8c1a6a45a1e5376baaa0dc2cc7f320959e3119ca8cf9860011b9da59a6ea7c8
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+creating directory /tmp/mq-st-pg-3643 ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+Etc/UTC
+creating configuration files ... 
+ok
+
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/home/hatch/workspace/moqawel-redesign/moqawel-pro/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /tmp/mq-st-pg-3643 -l logfile start
+
+
+2026-12-01 19:44:14.992 UTC [3697] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+
+2026-12-01 19:44:14.993 UTC [3697] LOG:  listening on IPv6 address "::1", port 54336
+
+2026-12-01 19:44:14.993 UTC [3697] LOG:  listening on IPv4 address "127.0.0.1", port 54336
+2026-12-01 19:44:14.993 UTC [3697] LOG:  listening on Unix socket "/tmp/.s.PGSQL.54336"
+
+2026-12-01 19:44:14.995 UTC [3703] LOG:  database system was shut down at 2026-12-01 19:44:14 UTC
+
+2026-12-01 19:44:14.997 UTC [3697] LOG:  database system is ready to accept connections
+
+2026-12-01 19:44:16.138 UTC [3710] ERROR:  duplicate key value violates unique constraint "warehouses_company_id_name_key"
+2026-12-01 19:44:16.138 UTC [3710] STATEMENT:  insert into warehouses(company_id,name,project_id,created_by) values($1,$2,$3,$4) returning id,name,status
+
+2026-12-01 19:44:16.169 UTC [3710] ERROR:  duplicate key value violates unique constraint "stock_items_company_id_code_key"
+2026-12-01 19:44:16.169 UTC [3710] STATEMENT:  insert into stock_items(company_id,code,name,unit,min_qty,created_by) values($1,$2,$3,$4,$5,$6) returning id,code,name,unit,min_qty
+
+✔ setup: who may create warehouses and items; validation; duplicates; isolation of lists (2654.017797ms)
+2026-12-01 19:44:16.282 UTC [3708] ERROR:  stock would go negative
+2026-12-01 19:44:16.282 UTC [3708] CONTEXT:  PL/pgSQL function stock_no_negative() line 7 at RAISE
+2026-12-01 19:44:16.282 UTC [3708] STATEMENT:  insert into stock_movements(company_id,warehouse_id,item_id,kind,qty,created_by) values($1,$2,$3,'issue',1000,$4)
+
+✔ receive, issue to a project, balances, low-stock flag, no negative stock (101.34687ms)
+✔ duplicate taps: the same request key books once; concurrent issues cannot overdraw (56.062323ms)
+✔ transfer between warehouses is atomic and linked; purchase link; stocktake books differences (152.83428ms)
+2026-12-01 19:44:16.511 UTC [3713] ERROR:  duplicate key value violates unique constraint "stock_movements_company_id_request_key_key"
+2026-12-01 19:44:16.511 UTC [3713] STATEMENT:  insert into stock_movements(company_id,warehouse_id,item_id,project_id,file_id,transfer_id,request_key,kind,qty,note,supplier,created_by,expense_id) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning id
+
+✔ concurrent receives with the same request key book once: one real 201, the other duplicate:true or 409 (21.1468ms)
+2026-12-01 19:44:16.538 UTC [3713] ERROR:  permission denied for table stock_movements
+2026-12-01 19:44:16.538 UTC [3713] STATEMENT:  update stock_movements set qty=1
+
+2026-12-01 19:44:16.541 UTC [3713] ERROR:  permission denied for table stock_movements
+2026-12-01 19:44:16.541 UTC [3713] STATEMENT:  delete from stock_movements
+
+✔ isolation and append-only ledger; audit log (32.533269ms)
+2026-12-01 19:44:16.556 UTC [3697] LOG:  received fast shutdown request
+2026-12-01 19:44:16.556 UTC [3697] LOG:  aborting any active transactions
+
+2026-12-01 19:44:16.558 UTC [3697] LOG:  background worker "logical replication launcher" (PID 3706) exited with exit code 1
+
+2026-12-01 19:44:16.559 UTC [3701] LOG:  shutting down
+
+2026-12-01 19:44:16.559 UTC [3701] LOG:  checkpoint starting: shutdown immediate
+
+2026-12-01 19:44:16.563 UTC [3701] LOG:  checkpoint complete: wrote 378 buffers (2.3%), wrote 4 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.004 s, sync=0.001 s, total=0.005 s; sync files=218, longest=0.001 s, average=0.001 s; distance=2493 kB, estimate=2493 kB; lsn=0/19CF1D0, redo lsn=0/19CF1D0
+
+2026-12-01 19:44:16.569 UTC [3697] LOG:  database system is shut down
+
+M15: testing migration file /home/hatch/workspace/goals/moqawel-pro-continuation/files/moqawel-pro-M15-core-review-20261201-v4.2/0010_m15_core.sql sha256=b8c1a6a45a1e5376baaa0dc2cc7f320959e3119ca8cf9860011b9da59a6ea7c8
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+creating directory /tmp/mq-ten-pg-3714 ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... 
+posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+Etc/UTC
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/home/hatch/workspace/moqawel-redesign/moqawel-pro/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /tmp/mq-ten-pg-3714 -l logfile start
+
+
+2026-12-01 19:44:17.730 UTC [3755] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+
+2026-12-01 19:44:17.730 UTC [3755] LOG:  listening on IPv6 address "::1", port 54332
+2026-12-01 19:44:17.730 UTC [3755] LOG:  listening on IPv4 address "127.0.0.1", port 54332
+2026-12-01 19:44:17.730 UTC [3755] LOG:  listening on Unix socket "/tmp/.s.PGSQL.54332"
+
+2026-12-01 19:44:17.733 UTC [3761] LOG:  database system was shut down at 2026-12-01 19:44:17 UTC
+
+2026-12-01 19:44:17.735 UTC [3755] LOG:  database system is ready to accept connections
+
+✔ #5 active company is never chosen by the system, even with one membership (1718.653587ms)
+✔ #6 server ignores company_id sent by the browser (body, query, header) (19.538016ms)
+2026-12-01 19:44:18.752 UTC [3773] ERROR:  new row violates row-level security policy for table "files"
+2026-12-01 19:44:18.752 UTC [3773] STATEMENT:  insert into files(company_id,name,mime,size_bytes,sha256,content,created_by) values($1,'x','text/plain',1,'x','x',$2)
+
+✔ #7 files: stored per company, other company cannot list/download/attach, RLS holds at DB level (55.99366ms)
+2026-12-01 19:44:18.833 UTC [3773] ERROR:  insert or update on table "files" violates foreign key constraint "files_project_same_company"
+2026-12-01 19:44:18.833 UTC [3773] DETAIL:  Key is not present in table "projects".
+2026-12-01 19:44:18.833 UTC [3773] STATEMENT:  insert into files(company_id,project_id,name,mime,size_bytes,sha256,content,created_by) values($1,$2,$3,$4,$5,$6,$7,$8) returning id,name,mime,size_bytes,sha256,project_id
+
+✔ #7 files: upload validation (type, signature, size, name, foreign project) (80.572118ms)
+2026-12-01 19:44:18.861 UTC [3773] ERROR:  insert or update on table "chat_messages" violates foreign key constraint "chat_file_same_company"
+2026-12-01 19:44:18.861 UTC [3773] DETAIL:  Key is not present in table "files".
+2026-12-01 19:44:18.861 UTC [3773] STATEMENT:  insert into chat_messages(company_id,file_id,body,sender_id) values($1,$2,$3,$4) returning id,body,file_id,created_at
+
+✔ #7 chat: isolated per company; cannot attach another company file; roles (38.988362ms)
+✔ #7 every table with company_id is protected by forced RLS (allow-list reviewed) (23.049174ms)
+2026-12-01 19:44:18.907 UTC [3773] ERROR:  no active membership
+2026-12-01 19:44:18.907 UTC [3773] CONTEXT:  PL/pgSQL function lock_active_membership() line 40 at RAISE
+2026-12-01 19:44:18.907 UTC [3773] STATEMENT:  select public.lock_active_membership() as role
+
+2026-12-01 19:44:18.924 UTC [3773] ERROR:  no active membership
+2026-12-01 19:44:18.924 UTC [3773] CONTEXT:  PL/pgSQL function lock_active_membership() line 40 at RAISE
+2026-12-01 19:44:18.924 UTC [3773] STATEMENT:  select public.lock_active_membership() as role
+
+2026-12-01 19:44:18.926 UTC [3773] ERROR:  no active membership
+2026-12-01 19:44:18.926 UTC [3773] CONTEXT:  PL/pgSQL function lock_active_membership() line 40 at RAISE
+2026-12-01 19:44:18.926 UTC [3773] STATEMENT:  select public.lock_active_membership() as role
+
+✔ #8 suspend blocks at once incl. files/chat, other memberships and account untouched (41.351447ms)
+✔ #9 history keeps creator name after suspension; #10 password change is separate from membership (190.162903ms)
+2026-12-01 19:44:19.133 UTC [3755] LOG:  received fast shutdown request
+
+2026-12-01 19:44:19.133 UTC [3755] LOG:  aborting any active transactions
+2026-12-01 19:44:19.134 UTC [3755] LOG:  background worker "logical replication launcher" (PID 3764) exited with exit code 1
+
+2026-12-01 19:44:19.135 UTC [3759] LOG:  shutting down
+
+2026-12-01 19:44:19.135 UTC [3759] LOG:  checkpoint starting: shutdown immediate
+
+2026-12-01 19:44:19.140 UTC [3759] LOG:  checkpoint complete: wrote 351 buffers (2.1%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.004 s, sync=0.001 s, total=0.005 s; sync files=217, longest=0.001 s, average=0.001 s; distance=2392 kB, estimate=2392 kB; lsn=0/19B5FA0, redo lsn=0/19B5FA0
+
+2026-12-01 19:44:19.146 UTC [3755] LOG:  database system is shut down
+
+ℹ tests 124
+ℹ suites 0
+ℹ pass 124
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43072.327059
