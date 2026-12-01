@@ -1,0 +1,942 @@
+-- ============================================================================
+-- 0010_m15_core.sql — M1.5 CORE (PROPOSED, FOR REVIEW ONLY)
+-- ============================================================================
+-- Purpose: the security core of M1.5 — role separation, trusted session
+-- context, RLS on the four unprotected tables, safe Bootstrap, audit
+-- identity enforcement, and approved-document protection (M0 §9.3 loop 4,
+-- M0 §9.4, plan §4.5/§4.6/§4.8/§4.9, M0 adoption 2026-12-01).
+--
+-- STATUS: proposal only. This file is NOT in the repository, has NOT been
+-- applied to any database, and must NOT be applied before the user's
+-- independent approval to create it in the repo and apply it.
+--
+-- Numbering: this migration is 0010, so the M1 migrations documented as
+-- 0010-0015 shift by +1 (0011-0016). That is a numbering-only impact on M1
+-- documents; no M1 document is changed by this file.
+--
+-- Prerequisites (applying role):
+--   * PostgreSQL 16+ (Neon is PG 18). WITH SET TRUE needs PG 16+.
+--   * Applied as the database owner (the role that ran 0001-0009).
+--   * The owner SHOULD have BYPASSRLS (Neon neondb_owner does, verified
+--     live 2026-12-01). On a host whose owner lacks BYPASSRLS, owner-path
+--     inserts into FORCE-RLS tables are policy-constrained; the bootstrap
+--     claim mechanism covers role seeding, but a restore of role rows then
+--     needs a BYPASSRLS role. See the review package, risk R-06.
+--   * A full backup (scripts/backup.mjs) MUST be taken before applying.
+--
+-- What this migration does NOT do:
+--   * No change to migrations 0001-0009 (they are untouched).
+--   * No accounting migration: no 1109 / 1110 / 2109 / 1111 / 1106, no
+--     financial_documents table, no reversal tables (M1 0011 scope).
+--   * No server code change (the companion server change is a separate
+--     step; see the review package, §8). Applying this file alone breaks
+--     the CURRENT server's tenant reads/writes (fail-closed): the old
+--     server sets app.company_id, which no policy reads any more. Apply
+--     the migration and deploy the companion server change as one
+--     coordinated step on the test service.
+--   * No passwords are set here. mq_server / mq_ops passwords are set
+--     out-of-band by the operator (see the review package, §8).
+--   * No new states are added to any document lifecycle (M0 §15.3 items
+--     6-7: the extra states stay proposals; this file enforces only the
+--     states that exist in the database today).
+--
+-- Rollback: restore the pre-migration backup into a freshly recreated
+-- database and re-apply 0001-0009 (see the review package, §9). There is
+-- no down-migration: a failed apply rolls back cleanly because migrate.mjs
+-- runs this whole file in a single transaction.
+-- ============================================================================
+
+-- ============================================================================
+-- A. Roles: mq_server (application), mq_ops (operator), mq_app hardening.
+-- ============================================================================
+-- mq_server: the only role the application server connects as. LOGIN,
+-- NOINHERIT (it must never inherit privileges), no superuser / createdb /
+-- createrole / bypassrls. It may SET ROLE mq_app (WITH SET TRUE) and nothing
+-- else by membership.
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'mq_server') THEN
+    CREATE ROLE mq_server LOGIN NOINHERIT;
+  END IF;
+END $$;
+-- Only LOGIN / NOINHERIT are set here: NOSUPERUSER / NOBYPASSRLS /
+-- NOCREATEDB / NOCREATEROLE are already the defaults at creation, and
+-- changing SUPERUSER / BYPASSRLS requires a superuser (a non-superuser
+-- owner such as Neon's neondb_owner cannot ALTER them). The section-L
+-- self-checks fail the migration loudly if any of those attributes is set.
+ALTER ROLE mq_server WITH LOGIN NOINHERIT;
+
+-- mq_ops: the operator role for maintenance scripts only (system audit
+-- events). Its credentials live in maintenance-script environment only,
+-- NEVER in the application server's environment.
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'mq_ops') THEN
+    CREATE ROLE mq_ops LOGIN NOINHERIT;
+  END IF;
+END $$;
+ALTER ROLE mq_ops WITH LOGIN NOINHERIT;
+
+-- mq_app: harden the existing tenant role. NOLOGIN (it can never connect
+-- directly); NOINHERIT (it must never inherit privileges through a future
+-- accidental membership).
+ALTER ROLE mq_app WITH NOLOGIN NOINHERIT;
+
+-- Membership: mq_server may SET ROLE mq_app (INHERIT NO / SET YES /
+-- ADMIN NO). PG 16+ supports WITH SET TRUE; on older servers fall back to
+-- a plain grant (same membership, SET allowed by default pre-16 behaviour
+-- is NOT the same — so refuse loudly below PG 16 instead).
+DO $$ BEGIN
+  IF current_setting('server_version_num')::int < 160000 THEN
+    RAISE EXCEPTION '0010_m15_core requires PostgreSQL 16+ (WITH SET TRUE)';
+  END IF;
+  EXECUTE 'GRANT mq_app TO mq_server WITH SET TRUE';
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- ============================================================================
+-- B. Session issuance proof (M-15): key table, proof columns, revoke all
+-- existing sessions (no backfill — a backfill would legitimise any forged
+-- pre-migration session row).
+-- ============================================================================
+CREATE TABLE session_issuer_keys (
+  key_version int PRIMARY KEY,
+  key_bytes bytea NOT NULL CHECK (length(key_bytes) = 32),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  retired_at timestamptz
+);
+-- RLS without FORCE and without any policy: no role except the owner (via
+-- SECURITY DEFINER functions) can read or write keys. This table is
+-- EXCLUDED from backups and is never restored: after any restore the keys
+-- are regenerated and every session is invalidated.
+ALTER TABLE session_issuer_keys ENABLE ROW LEVEL SECURITY;
+
+-- First issuer key (version 1). Rotation: insert a new version, keep the
+-- old one valid for an overlap of 2x the session TTL (24h at TTL 12h),
+-- then set retired_at. New sessions always use the newest non-retired key.
+INSERT INTO session_issuer_keys(key_version, key_bytes)
+VALUES (1, public.gen_random_bytes(32));
+
+ALTER TABLE sessions ADD COLUMN proof bytea;
+ALTER TABLE sessions ADD COLUMN key_version int REFERENCES session_issuer_keys(key_version);
+
+-- Invalidate every pre-migration session: none of them carries a proof.
+UPDATE sessions SET revoked_at = now() WHERE revoked_at IS NULL;
+
+-- ============================================================================
+-- C. New tables: bootstrap_claims, company_creation_requests.
+-- ============================================================================
+-- bootstrap_claims: one row per company-creation transaction in flight.
+-- The bootstrap RLS policies (section F) only authorise role seeding while
+-- a claim for this company exists in THIS transaction (txid match). The
+-- table is always empty outside a company-creation transaction; any
+-- committed row in it is an anomaly to investigate.
+CREATE TABLE bootstrap_claims (
+  company_id uuid PRIMARY KEY REFERENCES companies(id) ON DELETE CASCADE,
+  txid xid8 NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+-- RLS without FORCE and without any policy: only the table owner (via the
+-- SECURITY DEFINER seed trigger) can read or write it.
+ALTER TABLE bootstrap_claims ENABLE ROW LEVEL SECURITY;
+
+-- company_creation_requests: idempotency for POST /api/companies. The key
+-- is supplied by the client (UUID v4, Idempotency-Key header, mandatory at
+-- the API). Scope is (creator, operation='company.create', key) — never
+-- company_id, which does not exist before creation.
+CREATE TABLE company_creation_requests (
+  creator_user_id uuid NOT NULL REFERENCES users(id),
+  idempotency_key text NOT NULL,
+  request_hash text NOT NULL,
+  result_company_id uuid REFERENCES companies(id),
+  result_status text NOT NULL DEFAULT 'pending' CHECK (result_status IN ('pending', 'created')),
+  result_body jsonb,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (creator_user_id, idempotency_key)
+);
+-- RLS without FORCE and without any policy: only the owner (via the
+-- SECURITY DEFINER create_company function) touches this table.
+ALTER TABLE company_creation_requests ENABLE ROW LEVEL SECURITY;
+
+-- ============================================================================
+-- D. Trusted session context (plan §4.5 (و)): verified_* functions.
+-- ============================================================================
+-- Canonical proof input: user_id | token_hash | expires_at (UTC, ISO with
+-- microseconds). The same expression is used by create_session (issue) and
+-- by verified_session (verify); there is exactly one place that defines it.
+CREATE OR REPLACE FUNCTION public.compute_session_proof(
+  p_user_id uuid, p_token_hash text, p_expires_at timestamptz, p_key_version int
+) RETURNS bytea
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+  SELECT public.hmac(
+    convert_to(
+      p_user_id::text || '|' || p_token_hash || '|' ||
+      to_char(p_expires_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
+      'UTF8'),
+    k.key_bytes, 'sha256')
+  FROM public.session_issuer_keys k
+  WHERE k.key_version = p_key_version
+$$;
+
+-- The verified session behind app.session_token_hash (a SHA-256 of the
+-- bearer token; the token itself never enters the database). Fail-closed:
+-- missing/empty hash, revoked, expired, missing proof, unknown key version,
+-- or a proof mismatch all yield NO ROW (NULL to the callers).
+-- NOTE: this deliberately does NOT check membership. Membership is checked
+-- by verified_company_id() and by lock_active_membership() where it belongs.
+CREATE OR REPLACE FUNCTION public.verified_session()
+RETURNS TABLE(user_id uuid, company_id uuid)
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+  SELECT s.user_id, s.active_company_id
+  FROM public.sessions s
+  WHERE s.token_hash = nullif(current_setting('app.session_token_hash', true), '')
+    AND s.revoked_at IS NULL
+    AND s.expires_at > statement_timestamp()
+    AND s.proof IS NOT NULL
+    AND s.key_version IS NOT NULL
+    AND s.proof = public.compute_session_proof(s.user_id, s.token_hash, s.expires_at, s.key_version)
+$$;
+
+CREATE OR REPLACE FUNCTION public.verified_user_id()
+RETURNS uuid
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+  SELECT user_id FROM public.verified_session()
+$$;
+
+-- The verified active company: a valid session AND an active membership in
+-- the session's active company. Revocation/suspension takes effect at the
+-- next statement boundary under READ COMMITTED (it is NOT described as
+-- "immediate" inside a running transaction).
+CREATE OR REPLACE FUNCTION public.verified_company_id()
+RETURNS uuid
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+  SELECT s.company_id FROM public.verified_session() s
+  WHERE s.company_id IS NOT NULL
+    AND EXISTS (
+      SELECT 1 FROM public.memberships m
+      WHERE m.user_id = s.user_id
+        AND m.company_id = s.company_id
+        AND m.status = 'active'
+    )
+$$;
+
+-- Session operations (M-15). mq_server has NO direct grant on sessions at
+-- all: every session read/write goes through these five functions, so a
+-- bulk dump of token hashes is impossible from the application role.
+-- Each function refuses any session_user other than mq_server, so even a
+-- future accidental EXECUTE grant to another role cannot be used.
+CREATE OR REPLACE FUNCTION public.get_session_by_hash(p_token_hash text)
+RETURNS TABLE(id uuid, user_id uuid, active_company_id uuid)
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+  SELECT s.id, s.user_id, s.active_company_id
+  FROM public.sessions s
+  WHERE s.token_hash = p_token_hash
+    AND s.revoked_at IS NULL
+    AND s.expires_at > statement_timestamp()
+    AND s.proof IS NOT NULL
+    AND s.key_version IS NOT NULL
+    AND s.proof = public.compute_session_proof(s.user_id, s.token_hash, s.expires_at, s.key_version)
+$$;
+
+CREATE OR REPLACE FUNCTION public.create_session(
+  p_token_hash text, p_user_id uuid, p_expires_at timestamptz
+) RETURNS uuid
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+DECLARE
+  v_key int;
+  v_id uuid;
+BEGIN
+  IF session_user <> 'mq_server' THEN
+    RAISE EXCEPTION 'create_session is only callable as mq_server' USING ERRCODE = '42501';
+  END IF;
+  SELECT key_version INTO v_key
+  FROM public.session_issuer_keys
+  WHERE retired_at IS NULL
+  ORDER BY key_version DESC LIMIT 1;
+  IF v_key IS NULL THEN
+    RAISE EXCEPTION 'no active session issuer key' USING ERRCODE = 'P0001';
+  END IF;
+  INSERT INTO public.sessions(id, token_hash, user_id, expires_at, key_version, proof)
+  VALUES (
+    gen_random_uuid(), p_token_hash, p_user_id, p_expires_at, v_key,
+    public.compute_session_proof(p_user_id, p_token_hash, p_expires_at, v_key)
+  )
+  RETURNING id INTO v_id;
+  RETURN v_id;
+END $$;
+
+CREATE OR REPLACE FUNCTION public.revoke_session_by_hash(p_token_hash text)
+RETURNS void
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+BEGIN
+  IF session_user <> 'mq_server' THEN
+    RAISE EXCEPTION 'revoke_session_by_hash is only callable as mq_server' USING ERRCODE = '42501';
+  END IF;
+  UPDATE public.sessions SET revoked_at = now()
+  WHERE token_hash = p_token_hash AND revoked_at IS NULL;
+END $$;
+
+CREATE OR REPLACE FUNCTION public.revoke_other_sessions(p_token_hash text)
+RETURNS void
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+BEGIN
+  IF session_user <> 'mq_server' THEN
+    RAISE EXCEPTION 'revoke_other_sessions is only callable as mq_server' USING ERRCODE = '42501';
+  END IF;
+  UPDATE public.sessions SET revoked_at = now()
+  WHERE user_id = (SELECT user_id FROM public.sessions WHERE token_hash = p_token_hash)
+    AND token_hash <> p_token_hash
+    AND revoked_at IS NULL;
+END $$;
+
+CREATE OR REPLACE FUNCTION public.set_session_company(p_token_hash text, p_company_id uuid)
+RETURNS void
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+DECLARE
+  v_user uuid;
+BEGIN
+  IF session_user <> 'mq_server' THEN
+    RAISE EXCEPTION 'set_session_company is only callable as mq_server' USING ERRCODE = '42501';
+  END IF;
+  SELECT user_id INTO v_user FROM public.get_session_by_hash(p_token_hash);
+  IF v_user IS NULL THEN
+    RAISE EXCEPTION 'invalid session' USING ERRCODE = '42501';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.memberships
+    WHERE user_id = v_user AND company_id = p_company_id AND status = 'active'
+  ) THEN
+    RAISE EXCEPTION 'not a member of this company' USING ERRCODE = '42501';
+  END IF;
+  UPDATE public.sessions SET active_company_id = p_company_id
+  WHERE token_hash = p_token_hash;
+END $$;
+
+-- Membership lock (plan §4.5 (ط), alternative (b) — decided). Takes a SHARE
+-- lock on the actor's active membership row at the start of every tenant
+-- transaction, before SET LOCAL ROLE and before any data lock. A concurrent
+-- revoke/suspend of that membership (which UPDATEs the same row) then waits
+-- for this transaction to end, so no write can commit after the membership
+-- was revoked. Lock order (mandatory): actor membership SHARE -> role row
+-- -> target membership FOR UPDATE -> data rows. The function returns the
+-- actor's role key so the server needs no second lookup.
+-- lock_timeout (5s, decided by best practice under the 2026-12-01 mandate;
+-- plan M-16) is set by the server on tenant transactions, not here: a
+-- 55P03 then rolls the transaction back with 409 "membership in use".
+CREATE OR REPLACE FUNCTION public.lock_active_membership()
+RETURNS text
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+DECLARE
+  v_user uuid;
+  v_company uuid;
+  v_role text;
+BEGIN
+  IF session_user <> 'mq_server' THEN
+    RAISE EXCEPTION 'lock_active_membership is only callable as mq_server' USING ERRCODE = '42501';
+  END IF;
+  v_user := public.verified_user_id();
+  v_company := public.verified_company_id();
+  IF v_user IS NULL OR v_company IS NULL THEN
+    RAISE EXCEPTION 'no verified session' USING ERRCODE = '42501';
+  END IF;
+  SELECT m.role INTO v_role
+  FROM public.memberships m
+  WHERE m.user_id = v_user AND m.company_id = v_company AND m.status = 'active'
+  FOR SHARE;
+  IF v_role IS NULL THEN
+    RAISE EXCEPTION 'no active membership' USING ERRCODE = '42501';
+  END IF;
+  RETURN v_role;
+END $$;
+
+-- ============================================================================
+-- E. RLS: replace the app.company_id policies on the 13 tenant tables with
+-- verified_company_id() policies, and enable RLS on the four target tables.
+-- ============================================================================
+-- The 13 tables keep their policy NAMES (<table>_tenant); only the
+-- expression changes. app.company_id is no longer read by any policy:
+-- a forged app.company_id value has no effect whatsoever.
+DO $$ DECLARE t text; BEGIN
+  FOREACH t IN ARRAY ARRAY['projects','files','chat_messages','contracts','boq_items','payment_certificates','certificate_lines','custodies','custody_entries','expenses','warehouses','stock_items','stock_movements'] LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON %I', t || '_tenant', t);
+    EXECUTE format('CREATE POLICY %I ON %I USING (company_id = public.verified_company_id()) WITH CHECK (company_id = public.verified_company_id())', t || '_tenant', t);
+  END LOOP;
+END $$;
+
+-- memberships: ENABLE RLS WITHOUT FORCE. No FORCE is load-bearing: the
+-- verified_* SECURITY DEFINER functions read memberships, and with FORCE
+-- they would recurse into themselves (policy -> function -> memberships ->
+-- policy ...) until "stack depth limit exceeded". The table owner bypasses
+-- RLS without FORCE, so the functions read freely; mq_app / mq_server are
+-- fully governed by the policy.
+ALTER TABLE memberships ENABLE ROW LEVEL SECURITY;
+CREATE POLICY memberships_tenant ON memberships
+  USING (company_id = public.verified_company_id())
+  WITH CHECK (company_id = public.verified_company_id());
+
+-- company_roles / role_permissions: ENABLE RLS WITH FORCE (the owner is
+-- governed too, unless it has BYPASSRLS — Neon neondb_owner does; see the
+-- header note). Two policies each: the tenant policy for role management,
+-- and the bootstrap policy, which authorises ONLY the owner, ONLY for
+-- INSERT, and ONLY while a bootstrap claim for that company exists in this
+-- transaction. The bootstrap policy's TO clause names the migration owner
+-- dynamically (current_user at apply time), so this file works on any host
+-- regardless of the owner's name.
+ALTER TABLE company_roles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE company_roles FORCE ROW LEVEL SECURITY;
+CREATE POLICY company_roles_tenant ON company_roles
+  USING (company_id = public.verified_company_id())
+  WITH CHECK (company_id = public.verified_company_id());
+DO $$ BEGIN
+  EXECUTE format(
+    'CREATE POLICY company_roles_bootstrap ON company_roles FOR INSERT TO %I ' ||
+    'WITH CHECK (EXISTS (SELECT 1 FROM public.bootstrap_claims b ' ||
+    'WHERE b.company_id = company_roles.company_id AND b.txid = pg_current_xact_id()))',
+    current_user);
+END $$;
+
+ALTER TABLE role_permissions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE role_permissions FORCE ROW LEVEL SECURITY;
+CREATE POLICY role_permissions_tenant ON role_permissions
+  USING (company_id = public.verified_company_id())
+  WITH CHECK (company_id = public.verified_company_id());
+DO $$ BEGIN
+  EXECUTE format(
+    'CREATE POLICY role_permissions_bootstrap ON role_permissions FOR INSERT TO %I ' ||
+    'WITH CHECK (EXISTS (SELECT 1 FROM public.bootstrap_claims b ' ||
+    'WHERE b.company_id = role_permissions.company_id AND b.txid = pg_current_xact_id()))',
+    current_user);
+END $$;
+
+-- audit_log: ENABLE RLS WITHOUT FORCE. Two policies: the tenant policy
+-- governs mq_app INSERTs (WITH CHECK against the verified company; note
+-- mq_app has no SELECT grant, so the USING clause is inert for reads),
+-- and the system policy governs mq_ops (and the owner on hosts without
+-- BYPASSRLS) INSERTs of named system events only. The named list is
+-- closed: any new system event needs an explicit policy change + review.
+ALTER TABLE audit_log ENABLE ROW LEVEL SECURITY;
+-- The tenant policy is restricted TO mq_app, mq_server on purpose: the
+-- policy expression calls verified_company_id(), and a role without EXECUTE
+-- on it (mq_ops) would fail EVERY audit_log statement with "permission
+-- denied for function" at policy-evaluation time. The owner needs no entry
+-- here: it bypasses RLS without FORCE on any host.
+CREATE POLICY audit_log_tenant ON audit_log TO mq_app, mq_server
+  USING (company_id = public.verified_company_id())
+  WITH CHECK (company_id = public.verified_company_id());
+-- Operator reads: mq_ops may SELECT all audit rows (it is the maintenance
+-- role); it writes only through audit_log_system below.
+CREATE POLICY audit_log_ops_select ON audit_log FOR SELECT TO mq_ops USING (true);
+DO $$ BEGIN
+  EXECUTE format(
+    'CREATE POLICY audit_log_system ON audit_log FOR INSERT TO %I, mq_ops ' ||
+    'WITH CHECK (company_id IS NULL AND actor_user_id IS NULL AND action IN ' ||
+    '(''system.migrate'', ''system.backup'', ''system.restore'', ''system.setup'', ''system.role_grant'', ''system.restore_verification''))',
+    current_user);
+END $$;
+
+-- ============================================================================
+-- F. Bootstrap closure (plan §4.5 (ز)): the seed trigger becomes
+-- SECURITY DEFINER and owns the whole company creation atomically, and
+-- create_company() becomes the ONLY application entry point.
+-- ============================================================================
+-- The trigger: (1) verifies nothing about the caller itself — it runs as
+-- the owner; the caller is constrained by WHO can insert into companies
+-- (nobody in the application: mq_app and mq_server have no INSERT grant)
+-- and by create_company()'s session_user guard. (2) Creates the claim,
+-- (3) seeds the four role/permission sets, (4) if the insert came from the
+-- application server (session_user = 'mq_server'), creates the owner's
+-- membership and the company.create audit row for the verified creator,
+-- (5) deletes the claim immediately (single-use: a second seeding in the
+-- same transaction finds no claim and fails the bootstrap policy),
+-- (6) returns NEW. Owner/maintenance inserts (setup-check probes, restore,
+-- direct owner inserts) seed roles only: no membership, no audit row.
+CREATE OR REPLACE FUNCTION public.companies_seed_roles()
+RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+DECLARE
+  v_creator uuid;
+BEGIN
+  INSERT INTO public.bootstrap_claims(company_id, txid)
+  VALUES (NEW.id, pg_current_xact_id());
+  PERFORM public.seed_company_roles(NEW.id);
+  PERFORM public.seed_contract_perms(NEW.id);
+  PERFORM public.seed_accounting_perms(NEW.id);
+  PERFORM public.seed_stock_perms(NEW.id);
+  IF session_user = 'mq_server' THEN
+    v_creator := public.verified_user_id();
+    IF v_creator IS NULL THEN
+      RAISE EXCEPTION 'company creation requires a verified session user' USING ERRCODE = '42501';
+    END IF;
+    INSERT INTO public.memberships(user_id, company_id, role)
+    VALUES (v_creator, NEW.id, 'owner');
+    INSERT INTO public.audit_log(company_id, actor_user_id, action, entity, entity_id)
+    VALUES (NEW.id, v_creator, 'company.create', 'company', NEW.id::text);
+  END IF;
+  DELETE FROM public.bootstrap_claims
+  WHERE company_id = NEW.id AND txid = pg_current_xact_id();
+  RETURN NEW;
+END $$;
+-- The AFTER INSERT trigger on companies already exists (0004); replacing
+-- the function is enough — the trigger itself is untouched.
+
+-- create_company(): the only application entry point for creating a
+-- company. SECURITY DEFINER, owned by the migration owner, EXECUTE to
+-- mq_server only. Steps: (1) session_user guard — the owner itself is
+-- refused (there is no maintenance path that creates a company without a
+-- session); (2) verified creator; (3) mandatory idempotency key;
+-- (4) currency allow-list (same list as the companies CHECK); (5) reserve
+-- the idempotency key in this transaction (INSERT ... ON CONFLICT DO
+-- NOTHING, then SELECT ... FOR UPDATE on conflict: same key + same payload
+-- returns the stored result with duplicate=true; same key + different
+-- payload raises 23505, which the server maps to 409); (6) insert the
+-- company (fires the seed trigger); (7) store the result; (8) return
+-- (company_id, duplicate). Runs inside the caller's transaction; it never
+-- COMMITs itself. Isolation is READ COMMITTED (the default; the guarantee
+-- comes from the unique key, not from the snapshot).
+CREATE OR REPLACE FUNCTION public.create_company(
+  p_name_ar text, p_name_en text, p_currency text, p_idempotency_key text
+) RETURNS TABLE(company_id uuid, duplicate boolean)
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+DECLARE
+  v_creator uuid;
+  v_hash text;
+  v_req record;
+  v_company_id uuid;
+BEGIN
+  IF session_user <> 'mq_server' THEN
+    RAISE EXCEPTION 'create_company is only callable as mq_server' USING ERRCODE = '42501';
+  END IF;
+  v_creator := public.verified_user_id();
+  IF v_creator IS NULL THEN
+    RAISE EXCEPTION 'create_company requires a verified session user' USING ERRCODE = '42501';
+  END IF;
+  IF p_idempotency_key IS NULL OR p_idempotency_key = '' THEN
+    RAISE EXCEPTION 'idempotency key required' USING ERRCODE = '23514';
+  END IF;
+  IF p_currency NOT IN ('EGP', 'SAR', 'USD', 'AED', 'KWD') THEN
+    RAISE EXCEPTION 'unsupported currency' USING ERRCODE = '23514';
+  END IF;
+  v_hash := encode(
+    public.digest(coalesce(p_name_ar, '') || '|' || coalesce(p_name_en, '') || '|' || p_currency, 'sha256'),
+    'hex');
+  INSERT INTO public.company_creation_requests(
+    creator_user_id, idempotency_key, request_hash, result_status)
+  VALUES (v_creator, p_idempotency_key, v_hash, 'pending')
+  ON CONFLICT (creator_user_id, idempotency_key) DO NOTHING;
+  IF NOT FOUND THEN
+    SELECT * INTO v_req
+    FROM public.company_creation_requests
+    WHERE creator_user_id = v_creator AND idempotency_key = p_idempotency_key
+    FOR UPDATE;
+    IF v_req.request_hash <> v_hash THEN
+      RAISE EXCEPTION 'idempotency key reused with a different payload' USING ERRCODE = '23505';
+    END IF;
+    IF v_req.result_company_id IS NOT NULL THEN
+      RETURN QUERY SELECT v_req.result_company_id, true;
+      RETURN;
+    END IF;
+    -- A committed request row without a result is unreachable in normal
+    -- operation (result is stored in the same transaction); fall through
+    -- and complete it rather than failing the retry.
+  END IF;
+  INSERT INTO public.companies(name_ar, name_en, currency)
+  VALUES (p_name_ar, p_name_en, p_currency)
+  RETURNING id INTO v_company_id;
+  UPDATE public.company_creation_requests
+  SET result_company_id = v_company_id,
+      result_status = 'created',
+      result_body = jsonb_build_object(
+        'id', v_company_id, 'name_ar', p_name_ar, 'name_en', p_name_en, 'currency', p_currency)
+  WHERE creator_user_id = v_creator AND idempotency_key = p_idempotency_key;
+  RETURN QUERY SELECT v_company_id, false;
+  RETURN;
+END $$;
+
+-- ============================================================================
+-- G. Audit identity enforcement (plan §4.5 (ح)): audit_insert_check.
+-- ============================================================================
+-- BEFORE INSERT, SECURITY INVOKER (deliberate: INVOKER preserves
+-- current_user so the trigger can tell the three actors apart; a DEFINER
+-- trigger would see the owner in every case and the distinction would be
+-- lost). The trigger constrains ONLY the application roles: any other role
+-- (owner, mq_ops) passes untouched — the append-only guarantee against the
+-- owner is operational, not technical (the owner can disable triggers).
+-- Three-way classification for mq_app / mq_server:
+--   (a) user event: actor AND company both set, both equal to the verified
+--       session identity. company.create additionally requires a live
+--       bootstrap claim for that company in this transaction.
+--   (b) system event (actor and company both NULL): application roles can
+--       never write one (the named system list is enforced for mq_ops by
+--       the audit_log_system POLICY, not here).
+--   (c) anything else (exactly one of actor/company set): rejected.
+CREATE OR REPLACE FUNCTION public.audit_insert_check()
+RETURNS trigger
+LANGUAGE plpgsql SECURITY INVOKER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+BEGIN
+  IF current_user NOT IN ('mq_app', 'mq_server') THEN
+    RETURN NEW;
+  END IF;
+  IF NEW.actor_user_id IS NULL AND NEW.company_id IS NULL THEN
+    RAISE EXCEPTION 'application roles cannot write system audit events' USING ERRCODE = '42501';
+  END IF;
+  IF NEW.actor_user_id IS NULL OR NEW.company_id IS NULL THEN
+    RAISE EXCEPTION 'audit event must have both actor and company, or neither' USING ERRCODE = '42501';
+  END IF;
+  IF NEW.actor_user_id IS DISTINCT FROM public.verified_user_id()
+     OR NEW.company_id IS DISTINCT FROM public.verified_company_id() THEN
+    RAISE EXCEPTION 'audit event identity does not match the verified session' USING ERRCODE = '42501';
+  END IF;
+  IF NEW.action = 'company.create' AND NOT EXISTS (
+    SELECT 1 FROM public.bootstrap_claims b
+    WHERE b.company_id = NEW.company_id AND b.txid = pg_current_xact_id()
+  ) THEN
+    RAISE EXCEPTION 'company.create audit event requires a live bootstrap claim' USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER audit_insert_check BEFORE INSERT ON audit_log
+  FOR EACH ROW EXECUTE FUNCTION public.audit_insert_check();
+
+-- ============================================================================
+-- H. Approved-document protection (M0 §9.4, D-17/D-26): allowed_transitions
+-- + transition/freeze triggers, append-only ledgers, created_by enforcement.
+-- ============================================================================
+-- allowed_transitions: the general mechanism from M0 §9.4 (one row per
+-- allowed transition; a trigger checks OLD -> NEW against it). The sets
+-- below encode ONLY the transitions the current server code performs:
+--   contracts: the API's forward-only rule (draft -> active -> closed;
+--     draft -> closed directly is allowed by the API today and stays
+--     allowed — forbidding it would change API behaviour without a user
+--     decision). No "in progress" state exists in the database (M0 §15.3/7).
+--   certificates: draft -> submitted (submit, freezes totals) ->
+--     approved (approve) -> paid (pay); submitted -> draft is the reject
+--     path (totals cleared). No "under review" / "partially collected" /
+--     "closed" states exist (M0 §15.3/6).
+--   expenses: pending -> approved / rejected / voided only. approved ->
+--     voided is REJECTED here (the F1 conflict: an approved expense is
+--     corrected by a reversal document in M1, never by flipping status).
+--     This subsumes M1 0010 (expenses_approved_void_guard) for the direct
+--     void path; when M1 starts, 0010 must be re-scoped (coexistence test
+--     + any residual guard) — see the review package, §7.3.
+-- No grants on this table except SELECT for mq_app / mq_server (the
+-- trigger, which runs as the calling role, must read it). Writes are
+-- owner-only; a new transition needs a new migration, never an edit here.
+CREATE TABLE allowed_transitions (
+  document_type text NOT NULL CHECK (document_type IN ('contract', 'payment_certificate', 'expense')),
+  from_status text NOT NULL,
+  to_status text NOT NULL,
+  PRIMARY KEY (document_type, from_status, to_status)
+);
+INSERT INTO allowed_transitions(document_type, from_status, to_status) VALUES
+  ('contract', 'draft', 'active'),
+  ('contract', 'draft', 'closed'),
+  ('contract', 'active', 'closed'),
+  ('payment_certificate', 'draft', 'submitted'),
+  ('payment_certificate', 'submitted', 'draft'),
+  ('payment_certificate', 'submitted', 'approved'),
+  ('payment_certificate', 'approved', 'paid'),
+  ('expense', 'pending', 'approved'),
+  ('expense', 'pending', 'rejected'),
+  ('expense', 'pending', 'voided');
+
+-- One BEFORE UPDATE OR DELETE trigger function for the three document
+-- tables. Rules, in order:
+--   DELETE of a frozen row (closed / paid / approved / rejected / voided):
+--     rejected. DELETE of a draft/pending/submitted row: allowed (the
+--     server never deletes these; this is an owner-maintenance path).
+--   UPDATE that changes status: allowed only if the (from -> to) pair is
+--     in allowed_transitions. Any other column may change in the same
+--     statement (e.g. approve sets approved_by/approved_at together).
+--   UPDATE that does not change status: rejected if the row is frozen
+--     (a closed contract's title, an approved expense's fields, a paid
+--     certificate's fields are immutable); allowed otherwise (e.g. editing
+--     an active contract's title, a draft certificate's lines live in
+--     certificate_lines, not here).
+-- The frozen set is the union over the three tables; each table's CHECK
+-- makes the foreign states unreachable, so the union is exact per table.
+-- Errors use 23514 (check_violation), the same code the stock trigger
+-- uses; the companion server change maps these to 409 with the message.
+CREATE OR REPLACE FUNCTION public.enforce_document_transition()
+RETURNS trigger
+LANGUAGE plpgsql SECURITY INVOKER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+DECLARE
+  v_doc text;
+BEGIN
+  IF TG_TABLE_NAME = 'contracts' THEN v_doc := 'contract';
+  ELSIF TG_TABLE_NAME = 'payment_certificates' THEN v_doc := 'payment_certificate';
+  ELSIF TG_TABLE_NAME = 'expenses' THEN v_doc := 'expense';
+  ELSE RAISE EXCEPTION 'enforce_document_transition attached to an unexpected table: %', TG_TABLE_NAME;
+  END IF;
+  IF TG_OP = 'DELETE' THEN
+    IF OLD.status IN ('closed', 'paid', 'approved', 'rejected', 'voided') THEN
+      RAISE EXCEPTION 'cannot delete a % in status %', v_doc, OLD.status USING ERRCODE = '23514';
+    END IF;
+    RETURN OLD;
+  END IF;
+  IF OLD.status IS DISTINCT FROM NEW.status THEN
+    IF NOT EXISTS (
+      SELECT 1 FROM public.allowed_transitions t
+      WHERE t.document_type = v_doc
+        AND t.from_status = OLD.status
+        AND t.to_status = NEW.status
+    ) THEN
+      RAISE EXCEPTION 'forbidden % status transition: % -> %', v_doc, OLD.status, NEW.status USING ERRCODE = '23514';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF OLD.status IN ('closed', 'paid', 'approved', 'rejected', 'voided') THEN
+    RAISE EXCEPTION 'cannot modify a % in status %', v_doc, OLD.status USING ERRCODE = '23514';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER contracts_transition_guard BEFORE UPDATE OR DELETE ON contracts
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_document_transition();
+CREATE TRIGGER payment_certificates_transition_guard BEFORE UPDATE OR DELETE ON payment_certificates
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_document_transition();
+CREATE TRIGGER expenses_transition_guard BEFORE UPDATE OR DELETE ON expenses
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_document_transition();
+
+-- Append-only ledgers (M0 §9.4 "addition only"): the grants already deny
+-- mq_app UPDATE/DELETE on these tables; the triggers add the same denial
+-- for the owner path and for any future grant. Restore and setup-check
+-- only INSERT, so they are unaffected.
+CREATE OR REPLACE FUNCTION public.append_only_no_change()
+RETURNS trigger
+LANGUAGE plpgsql SECURITY INVOKER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+BEGIN
+  RAISE EXCEPTION '% is append-only', TG_TABLE_NAME USING ERRCODE = '23514';
+  RETURN NULL;
+END $$;
+CREATE TRIGGER custody_entries_append_only BEFORE UPDATE OR DELETE ON custody_entries
+  FOR EACH ROW EXECUTE FUNCTION public.append_only_no_change();
+CREATE TRIGGER stock_movements_append_only BEFORE UPDATE OR DELETE ON stock_movements
+  FOR EACH ROW EXECUTE FUNCTION public.append_only_no_change();
+
+-- created_by enforcement (M0 §9.3 loop 4, application-role scope): a tenant
+-- insert may only record its own verified session user as created_by.
+-- The server already does this on every path; the trigger makes forgery
+-- impossible for mq_app / mq_server. Owner and maintenance inserts are
+-- exempt (restore, setup-check probes, direct owner inserts).
+CREATE OR REPLACE FUNCTION public.enforce_created_by()
+RETURNS trigger
+LANGUAGE plpgsql SECURITY INVOKER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+BEGIN
+  IF current_user NOT IN ('mq_app', 'mq_server') THEN
+    RETURN NEW;
+  END IF;
+  IF NEW.created_by IS DISTINCT FROM public.verified_user_id() THEN
+    RAISE EXCEPTION 'created_by must be the verified session user' USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER projects_created_by BEFORE INSERT ON projects
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_created_by();
+CREATE TRIGGER files_created_by BEFORE INSERT ON files
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_created_by();
+CREATE TRIGGER contracts_created_by BEFORE INSERT ON contracts
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_created_by();
+CREATE TRIGGER payment_certificates_created_by BEFORE INSERT ON payment_certificates
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_created_by();
+CREATE TRIGGER custodies_created_by BEFORE INSERT ON custodies
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_created_by();
+CREATE TRIGGER custody_entries_created_by BEFORE INSERT ON custody_entries
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_created_by();
+CREATE TRIGGER expenses_created_by BEFORE INSERT ON expenses
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_created_by();
+CREATE TRIGGER warehouses_created_by BEFORE INSERT ON warehouses
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_created_by();
+CREATE TRIGGER stock_items_created_by BEFORE INSERT ON stock_items
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_created_by();
+CREATE TRIGGER stock_movements_created_by BEFORE INSERT ON stock_movements
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_created_by();
+
+-- ============================================================================
+-- I. G-DB4 (plan §7.2): validate expenses_no_self_approval.
+-- ============================================================================
+-- The constraint exists since 0007 but NOT VALID on old rows. Procedure:
+-- count violating rows first and fail loudly (no automatic fix — each
+-- violating row needs a documented owner decision). Live check on the test
+-- database 2026-12-01: 0 violating rows (no expenses at all).
+DO $$ DECLARE v_violations int; BEGIN
+  SELECT count(*) INTO v_violations
+  FROM expenses WHERE approved_by IS NOT NULL AND approved_by = created_by;
+  IF v_violations > 0 THEN
+    RAISE EXCEPTION 'expenses_no_self_approval: % violating row(s) (approved_by = created_by). Resolve each row by a documented owner decision before applying this migration.', v_violations;
+  END IF;
+END $$;
+ALTER TABLE expenses DROP CONSTRAINT expenses_no_self_approval;
+ALTER TABLE expenses ADD CONSTRAINT expenses_no_self_approval
+  CHECK (approved_by IS NULL OR approved_by <> created_by);
+
+-- ============================================================================
+-- J. Certificate amounts (D-26): amounts are always non-negative.
+-- ============================================================================
+-- expenses.amount, custody_entries.amount and stock_movements.qty already
+-- carry CHECK (> 0). payment_certificates gross/retention/advance/vat/total
+-- had no check at all. These are computed totals, so 0 is legitimate
+-- (e.g. retention 0 when retention_pct = 0): the check is >= 0, not > 0.
+-- Live check on the test database 2026-12-01: 0 certificates, so this
+-- validates trivially there; it is enforced for all future rows.
+ALTER TABLE payment_certificates ADD CONSTRAINT payment_certificates_amounts_nonneg
+  CHECK ((gross IS NULL OR gross >= 0)
+  AND (retention IS NULL OR retention >= 0)
+  AND (advance IS NULL OR advance >= 0)
+  AND (vat IS NULL OR vat >= 0)
+  AND (total IS NULL OR total >= 0));
+
+-- ============================================================================
+-- K. Grants.
+-- ============================================================================
+-- mq_app: minimal new grants for role management inside tenant transactions
+-- (SELECT + INSERT + DELETE, deliberately NO UPDATE on the role tables;
+-- role rows are replaced, never edited in place) and for the membership /
+-- permission reads the tenant flow needs. audit_log grants are unchanged
+-- (INSERT + USAGE). No grant on companies / users / sessions /
+-- login_attempts / bootstrap_claims / company_creation_requests /
+-- session_issuer_keys / schema_migrations.
+GRANT SELECT, INSERT, DELETE ON company_roles TO mq_app;
+GRANT SELECT, INSERT, DELETE ON role_permissions TO mq_app;
+GRANT SELECT ON permissions TO mq_app;
+GRANT SELECT ON memberships TO mq_app;
+GRANT SELECT ON allowed_transitions TO mq_app;
+
+-- mq_server: the application role. Reads the identity tables (but NEVER
+-- sessions — sessions are function-only), writes memberships (member
+-- add/update run as mq_server with a verified session context) and audit
+-- rows, and records login attempts. No INSERT on companies (create_company
+-- only), no INSERT on company_roles / role_permissions (the seed trigger
+-- only), no EXECUTE on the seed functions, no DDL, no BYPASSRLS, no DELETE
+-- anywhere, no access to schema_migrations, bootstrap_claims,
+-- company_creation_requests or session_issuer_keys.
+GRANT SELECT ON users, memberships, company_roles, role_permissions, permissions, companies, login_attempts TO mq_server;
+GRANT SELECT ON audit_log TO mq_server;
+GRANT SELECT ON allowed_transitions TO mq_server;
+GRANT INSERT ON memberships, audit_log TO mq_server;
+GRANT UPDATE ON memberships TO mq_server;
+GRANT INSERT, UPDATE ON login_attempts TO mq_server;
+GRANT USAGE ON SEQUENCE audit_log_id_seq, login_attempts_id_seq TO mq_server;
+
+-- mq_ops: maintenance scripts only. INSERT + SELECT on audit_log and
+-- nothing else.
+GRANT INSERT ON audit_log TO mq_ops;
+GRANT USAGE ON SEQUENCE audit_log_id_seq TO mq_ops;
+GRANT SELECT ON audit_log TO mq_ops;
+
+-- EXECUTE on the new functions. Default is PUBLIC, so revoke first.
+-- verified_* (called from RLS policies and triggers as the calling role):
+--   mq_app + mq_server. compute_session_proof / verified_session are
+--   internal: they are only ever called from inside SECURITY DEFINER
+--   functions (owner context), so they get NO grant to any application
+--   role — granting them would hand mq_app an HMAC oracle.
+REVOKE EXECUTE ON FUNCTION public.compute_session_proof(uuid, text, timestamptz, int) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.verified_session() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.verified_user_id() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.verified_user_id() TO mq_app, mq_server;
+REVOKE EXECUTE ON FUNCTION public.verified_company_id() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.verified_company_id() TO mq_app, mq_server;
+-- Session functions and create_company / lock: mq_server only.
+REVOKE EXECUTE ON FUNCTION public.get_session_by_hash(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.get_session_by_hash(text) TO mq_server;
+REVOKE EXECUTE ON FUNCTION public.create_session(text, uuid, timestamptz) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.create_session(text, uuid, timestamptz) TO mq_server;
+REVOKE EXECUTE ON FUNCTION public.revoke_session_by_hash(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.revoke_session_by_hash(text) TO mq_server;
+REVOKE EXECUTE ON FUNCTION public.revoke_other_sessions(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.revoke_other_sessions(text) TO mq_server;
+REVOKE EXECUTE ON FUNCTION public.set_session_company(text, uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.set_session_company(text, uuid) TO mq_server;
+REVOKE EXECUTE ON FUNCTION public.lock_active_membership() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.lock_active_membership() TO mq_server;
+REVOKE EXECUTE ON FUNCTION public.create_company(text, text, text, text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.create_company(text, text, text, text) TO mq_server;
+
+-- Seed functions: no application role may call them directly any more.
+-- The DEFINER seed trigger still calls them (it runs as the owner, and the
+-- owner keeps implicit EXECUTE on its own functions). The old server's
+-- explicit `select seed_company_roles(...)` ran as the owner too, so it
+-- keeps working until the companion server change removes it (M-9).
+REVOKE EXECUTE ON FUNCTION public.seed_company_roles(uuid) FROM PUBLIC, mq_app, mq_server;
+REVOKE EXECUTE ON FUNCTION public.seed_contract_perms(uuid) FROM PUBLIC, mq_app, mq_server;
+REVOKE EXECUTE ON FUNCTION public.seed_accounting_perms(uuid) FROM PUBLIC, mq_app, mq_server;
+REVOKE EXECUTE ON FUNCTION public.seed_stock_perms(uuid) FROM PUBLIC, mq_app, mq_server;
+
+-- ============================================================================
+-- L. Self-checks: fail the migration (and roll it back) if any of these
+-- invariants does not hold after the steps above.
+-- ============================================================================
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'mq_server' AND rolcanlogin AND NOT rolinherit AND NOT rolbypassrls) THEN
+    RAISE EXCEPTION 'self-check failed: mq_server role is not LOGIN/NOINHERIT/NOBYPASSRLS';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'mq_ops' AND rolcanlogin AND NOT rolinherit AND NOT rolbypassrls) THEN
+    RAISE EXCEPTION 'self-check failed: mq_ops role is not LOGIN/NOINHERIT/NOBYPASSRLS';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'mq_app' AND NOT rolcanlogin AND NOT rolinherit) THEN
+    RAISE EXCEPTION 'self-check failed: mq_app role is not NOLOGIN/NOINHERIT';
+  END IF;
+  IF (SELECT count(*) FROM pg_policies WHERE schemaname = 'public') <> 21 THEN
+    RAISE EXCEPTION 'self-check failed: expected 21 policies, found %', (SELECT count(*) FROM pg_policies WHERE schemaname = 'public');
+  END IF;
+  IF (SELECT count(*) FROM pg_policies WHERE schemaname = 'public' AND policyname LIKE '%_tenant') <> 17 THEN
+    RAISE EXCEPTION 'self-check failed: expected 17 *_tenant policies';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public'
+      AND (COALESCE(qual, '') LIKE '%app.company_id%' OR COALESCE(with_check, '') LIKE '%app.company_id%')
+  ) THEN
+    RAISE EXCEPTION 'self-check failed: a policy still references app.company_id';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public' AND c.relname = 'memberships' AND c.relrowsecurity AND NOT c.relforcerowsecurity
+  ) THEN
+    RAISE EXCEPTION 'self-check failed: memberships must have RLS without FORCE';
+  END IF;
+  IF (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public' AND c.relname IN ('company_roles', 'role_permissions')
+      AND c.relrowsecurity AND c.relforcerowsecurity) <> 2 THEN
+    RAISE EXCEPTION 'self-check failed: company_roles / role_permissions must have FORCE RLS';
+  END IF;
+  IF (SELECT count(*) FROM allowed_transitions) <> 10 THEN
+    RAISE EXCEPTION 'self-check failed: allowed_transitions must hold 10 rows';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM session_issuer_keys WHERE key_version = 1 AND retired_at IS NULL) THEN
+    RAISE EXCEPTION 'self-check failed: session issuer key version 1 is missing';
+  END IF;
+  IF EXISTS (SELECT 1 FROM sessions WHERE revoked_at IS NULL AND proof IS NULL) THEN
+    RAISE EXCEPTION 'self-check failed: a live session without a proof remains';
+  END IF;
+END $$;
+
+-- End of 0010_m15_core.sql (proposed).
