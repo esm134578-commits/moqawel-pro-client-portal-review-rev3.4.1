@@ -10,6 +10,7 @@ Line counts are Python `split('\n')` parts. No secrets in any file.
 | `audit-evidence.md` | 173 | 20418 | `4e72b0274faece44ff76365cc9e81d6ad4848a630a5edc317896225fd22e5edb` |
 | `guard-suite-run.log` | 113 | 7766 | `74bb613398e63c3a81b473158ef0689202175f2685c39d084ee00bfa8f447d0f` |
 | `closure-addendum-b1-b2-20261201.md` | 62 | 4810 | `b452133083989238a012aa5f9e12da97797e66483a21277ce423cfbcbb534f26` |
+| `closure-addendum-bypassrls-live-20261201.md` | 59 | 3764 | `872c51633aa16ae5fbeb5d6ddef88b269be177b51762f6718158b5128b3faca9` |
 | `guard-explicit-check.log` | 10 | 491 | `026397d32a0e2791ce81a735324db5e8929904e328e497f6f1eb7f676e0f2497` |
 
-Total: 6 files.
+Total: 7 files.
