@@ -1,0 +1,9 @@
+PASS E1 — test pooled URL: expected accept, got accept
+PASS E2 — test direct URL: expected accept, got accept
+PASS E3 — preview URL (preview host + neondb): expected reject, got reject
+PASS E4 — preview host + test DB: expected reject, got reject
+PASS E5 — test host + neondb: expected reject, got reject
+PASS E6 — fabricated production-shaped URL: expected reject, got reject
+PASS E7 — missing env vars fail-closed: expected reject, got reject
+
+Explicit guard check: 7/7 PASS
