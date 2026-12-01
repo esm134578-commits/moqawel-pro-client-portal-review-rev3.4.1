@@ -1,0 +1,142 @@
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /home/hatch/workspace/.tmp-pg/mq-r1probe-pg-e0seJp ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+Etc/UTC
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/home/hatch/workspace/moqawel-redesign/moqawel-pro/node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl' -D /home/hatch/workspace/.tmp-pg/mq-r1probe-pg-e0seJp -l logfile start
+
+
+2026-12-01 18:31:22.417 UTC [23487] LOG:  starting PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+
+2026-12-01 18:31:22.418 UTC [23487] LOG:  listening on IPv6 address "::1", port 54377
+
+2026-12-01 18:31:22.418 UTC [23487] LOG:  listening on IPv4 address "127.0.0.1", port 54377
+
+2026-12-01 18:31:22.427 UTC [23487] LOG:  listening on Unix socket "/tmp/.s.PGSQL.54377"
+
+2026-12-01 18:31:22.445 UTC [23493] LOG:  database system was shut down at 2026-12-01 18:31:14 UTC
+
+2026-12-01 18:31:22.467 UTC [23487] LOG:  database system is ready to accept connections
+
+PG: PostgreSQL 18.7 on
+PASS P01a lock visible in pg_locks after take — n=1
+PASS P01b DISCARD TEMP succeeds in-txn
+PASS P01c advisory xact lock SURVIVES DISCARD TEMP — n=1
+PASS P01d vxid-filtered check also sees it — n=1
+PASS P01e lock gone after COMMIT
+2026-12-01 18:31:22.567 UTC [23498] ERROR:  DISCARD ALL cannot run inside a transaction block
+2026-12-01 18:31:22.567 UTC [23498] STATEMENT:  DISCARD ALL
+
+PASS P02a DISCARD ALL fails 25001 in-txn — code=25001
+PASS P02b advisory lock survives failed DISCARD ALL — n=1
+PASS P03 advisory lock survives RESET ALL — n=1
+PASS P04a advisory lock survives SET ROLE mq_app — n=1
+PASS P04b advisory lock survives RESET ROLE — n=1
+PASS P05 advisory xact lock survives pg_advisory_unlock_all() — n=1
+2026-12-01 18:31:22.572 UTC [23498] WARNING:  you don't own a lock of type ExclusiveLock
+
+PASS P06 advisory xact lock survives pg_advisory_unlock(key) — n=1
+PASS P07a lock held before ROLLBACK TO pre
+PASS P07b ROLLBACK TO pre-lock savepoint RELEASES the xact advisory lock — n=0
+PASS P08 ROLLBACK TO post-lock savepoint KEEPS the lock — n=1
+PASS P09 lock gone after ROLLBACK
+PASS P10a same fixed key: second backend try_lock = false (would block) — t=false
+PASS P10b different key: second backend try_lock = true (no block) — t=true
+PASS P19a first txn takes its per-xid advisory lock — t=true
+PASS P19b second concurrent txn takes its own per-xid lock (no blocking) — t=true
+PASS P19c same txn re-taking its per-xid lock succeeds (double lock idempotent) — t=true
+PASS P19d guard-style check sees the lock on both backends — a=1 b=1
+PASS P11a mq_server sees its OWN advisory xact lock row in pg_locks — [{"locktype":"advisory","classid":727273,"objid":777,"mode":"ExclusiveLock","granted":true,"vtx_set":true}]
+PASS P11b another mq_server backend ALSO sees the row (no per-backend hiding) — n=1
+PASS P12a session-level advisory lock visible in pg_locks — [{"locktype":"advisory","classid":727273,"objid":555,"mode":"ExclusiveLock","granted":true,"virtualtransaction":"1/12"}]
+PASS P12b session-level lock virtualtransaction is the ACQUIRING txn vxid, NOT NULL (IS NOT NULL does not discriminate) — vtx=1/12
+PASS P12c classid-only check SEES a session-level lock from a previous txn (fail-closed false positive: refusal only, never a bypass) — n=1
+PASS P12d session-level lock taken in the CURRENT txn is seen by the classid-only check (fail-closed, own txn only) — n=1
+PASS P13 virtualxid lock row yields the current vxid — [{"virtualxid":"1/17"}]
+PASS P14 DEFINER fn owned by NOSUPERUSER towner2 takes the xact lock AND sees it in pg_locks — v=true
+PASS P14b the lock taken inside the DEFINER fn persists in the caller txn — n=1
+2026-12-01 18:31:22.698 UTC [23497] ERROR:  ON COMMIT can only be used on temporary tables
+2026-12-01 18:31:22.698 UTC [23497] STATEMENT:  CREATE TABLE public.m15_probe_registry (xid xid8 NOT NULL PRIMARY KEY, session_hash text NOT NULL, locked_at timestamptz NOT NULL DEFAULT statement_timestamp()) ON COMMIT DELETE ROWS
+
+PASS P15a ON COMMIT DELETE ROWS on a PERMANENT table fails (candidate (b) as specified is impossible in PG) — code=42P16
+PASS P15a2 DEFINER insert writes the permanent-registry row for this xid
+2026-12-01 18:31:22.779 UTC [23498] ERROR:  permission denied for table m15_probe_registry
+2026-12-01 18:31:22.779 UTC [23498] STATEMENT:  SELECT * FROM public.m15_probe_registry
+
+PASS P15-SELECT mq_server SELECT on permanent registry fails 42501 — code=42501
+2026-12-01 18:31:22.780 UTC [23498] ERROR:  permission denied for table m15_probe_registry
+2026-12-01 18:31:22.780 UTC [23498] STATEMENT:  INSERT INTO public.m15_probe_registry(xid, session_hash) VALUES (pg_current_xact_id(), 'evil')
+
+PASS P15-INSERT mq_server INSERT on permanent registry fails 42501 — code=42501
+2026-12-01 18:31:22.781 UTC [23498] ERROR:  permission denied for table m15_probe_registry
+2026-12-01 18:31:22.781 UTC [23498] STATEMENT:  DELETE FROM public.m15_probe_registry
+
+PASS P15-DELETE mq_server DELETE on permanent registry fails 42501 — code=42501
+2026-12-01 18:31:22.781 UTC [23498] ERROR:  must be owner of table m15_probe_registry
+2026-12-01 18:31:22.781 UTC [23498] STATEMENT:  DROP TABLE public.m15_probe_registry
+
+PASS P15-DROP mq_server DROP on permanent registry fails 42501 — code=42501
+2026-12-01 18:31:22.782 UTC [23498] ERROR:  permission denied for table m15_probe_registry
+2026-12-01 18:31:22.782 UTC [23498] STATEMENT:  TRUNCATE public.m15_probe_registry
+
+PASS P15-TRUNCATE mq_server TRUNCATE on permanent registry fails 42501 — code=42501
+2026-12-01 18:31:22.782 UTC [23498] ERROR:  permission denied for table m15_probe_registry
+2026-12-01 18:31:22.782 UTC [23498] STATEMENT:  LOCK TABLE public.m15_probe_registry IN ACCESS EXCLUSIVE MODE
+
+PASS P15-LOCK TABLE mq_server LOCK TABLE on permanent registry fails 42501 — code=42501
+PASS P15h DISCARD TEMP cannot touch the permanent registry (row intact)
+PASS P15i WITHOUT ON COMMIT, the row SURVIVES commit (stale rows accumulate: a reaper would be required) — n=1
+PASS P15j concurrent txns insert different-xid rows without blocking
+PASS P15k-a a live txn holds a transactionid lock on its own xid — n=1
+PASS P15k-b after COMMIT no transactionid lock remains for that xid — n=0
+PASS P16a mq_server has NO CREATE on schema public — h=false
+2026-12-01 18:31:22.879 UTC [23498] ERROR:  permission denied for schema public at character 14
+2026-12-01 18:31:22.879 UTC [23498] STATEMENT:  CREATE TABLE public.m15_squat (x int)
+
+PASS P16b mq_server CREATE TABLE in public fails 42501 — code=42501
+P17 pg_locks tuple rows after FOR SHARE: [] | transactionid rows (every txn holds one): [{"locktype":"transactionid"}]
+PASS P17 no granted TUPLE row appears in pg_locks after FOR SHARE (the session-row pin leaves no per-row signal; re-derive-from-row is impossible without blocking) — tuple-rows=0
+PASS P18 DISCARD TEMP drops the temp registry (v4.1 residual re-proved) — r=null
+2026-12-01 18:31:22.966 UTC [23487] LOG:  received fast shutdown request
+
+2026-12-01 18:31:22.974 UTC [23487] LOG:  aborting any active transactions
+
+2026-12-01 18:31:22.976 UTC [23487] LOG:  background worker "logical replication launcher" (PID 23496) exited with exit code 1
+
+2026-12-01 18:31:22.977 UTC [23491] LOG:  shutting down
+
+2026-12-01 18:31:22.988 UTC [23491] LOG:  checkpoint starting: shutdown immediate
+
+2026-12-01 18:31:23.699 UTC [23491] LOG:  checkpoint complete: wrote 81 buffers (0.5%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.047 s, sync=0.597 s, total=0.722 s; sync files=66, longest=0.054 s, average=0.010 s; distance=428 kB, estimate=428 kB; lsn=0/17CAED8, redo lsn=0/17CAED8
+
+2026-12-01 18:31:23.752 UTC [23487] LOG:  database system is shut down
+
+
+PROBE SUMMARY: 48 PASS, 0 FAIL
+SYNCHRONOUS TERMINATION NOTICE: When explicitly exiting the process via process.exit or via a parent process, asynchronous tasks in your exitHooks will not run. Either remove these tasks, use gracefulExit() instead of process.exit(), or ensure your parent process sends a SIGINT to the process running this code.
